@@ -1,8 +1,7 @@
-import { AlertCircle, ArrowUpRight } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { formatFinancialYearDisplay } from '../engine/dates';
 import type { FinancialSummary } from '../engine/types';
 import { formatInrCompact, formatPercent } from '../engine/units';
-import { SectionHeading } from './SectionHeading';
 
 interface FinancialHighlightsProps {
   summary: FinancialSummary;
@@ -16,88 +15,67 @@ export function FinancialHighlights({ summary }: FinancialHighlightsProps) {
     <section
       id="financials"
       aria-labelledby="highlights-heading"
-      className="pt-12 pb-6 sm:pt-16"
+      className="mx-auto max-w-[1200px] px-5 pt-20 pb-8 sm:px-8 sm:pt-28"
     >
-      <SectionHeading
+      {/* Signature Sequence two-tone editorial lead-in */}
+      <h2
         id="highlights-heading"
-        eyebrow="Financial Performance"
-        title="Revenue, Profit & Margin at a Glance"
-        description={`All reported amounts normalized to exact INR internally across ${summary.totalReportedPeriods} filing periods${summary.missingPeriods.length > 0 ? ` (${summary.missingPeriods.map(formatFinancialYearDisplay).join(', ')} absent)` : ''}.`}
-      />
+        className="max-w-[42ch] text-[24px] leading-[1.35] font-light tracking-[-0.015em] text-[#0D0D0E] sm:text-[30px]"
+      >
+        From ₹18.4 L to ₹11.25 Cr across {summary.totalReportedPeriods} reported periods.{' '}
+        <span className="text-[#99A1AF]">
+          Every rupee normalized to exact INR, with losses, revisions, and missing years shown without distortion.
+        </span>
+      </h2>
 
-      {/* Restrained hairline editorial metric strip — NOT heavy identical boxed cards */}
-      <div className="fs-card grid divide-y divide-[var(--fs-border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
-        {/* Metric 1: Latest revenue */}
-        <article className="p-6 sm:border-r sm:border-b sm:border-[var(--fs-border-subtle)] lg:border-b-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              Latest Revenue
-            </span>
-            <span className="font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
-              {latestFy}
-            </span>
+      {/* Wide single rounded-[24px] 3-column metrics card with giant light numerals */}
+      <div className="mt-10 grid divide-y divide-[#E5E7EB] overflow-hidden rounded-[24px] border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {/* Column 1: Latest revenue */}
+        <article className="p-8 sm:p-10">
+          <div className="flex items-center justify-between gap-2 text-[12px] text-[#6B7280]">
+            <span>Latest Revenue</span>
+            <span className="font-mono text-[11px] text-[#99A1AF]">{latestFy}</span>
           </div>
-          <p className="tabular-nums mt-3 text-[30px] leading-none font-medium tracking-[-0.025em] text-[var(--fs-ink)]">
+          <p className="tabular-nums mt-4 text-[44px] leading-none font-light tracking-[-0.03em] text-[#0D0D0E] sm:text-[52px]">
             {formatInrCompact(summary.latestRevenueInr)}
           </p>
-          <p className="mt-2.5 text-[12px] text-[var(--fs-ink-muted)]">
-            {summary.overallTrendLabel}
+          <p className="mt-3 text-[13px] leading-relaxed text-[#6B7280]">
+            {summary.overallTrendLabel}. Profitable in {summary.positiveProfitYears.length} of{' '}
+            {summary.totalReportedPeriods} reported years.
           </p>
         </article>
 
-        {/* Metric 2: Latest profit */}
-        <article className="p-6 sm:border-b sm:border-[var(--fs-border-subtle)] lg:border-r lg:border-b-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              Net Profit
-            </span>
-            <span className="font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
-              {latestFy}
-            </span>
+        {/* Column 2: Net profit & margin */}
+        <article className="p-8 sm:p-10">
+          <div className="flex items-center justify-between gap-2 text-[12px] text-[#6B7280]">
+            <span>Net Profit &amp; Margin</span>
+            <span className="font-mono text-[11px] text-[#99A1AF]">{latestFy}</span>
           </div>
-          <p
-            className={`tabular-nums mt-3 text-[30px] leading-none font-medium tracking-[-0.025em] ${
-              summary.latestProfitInr !== null && summary.latestProfitInr < 0
-                ? 'text-[var(--fs-danger)]'
-                : 'text-[var(--fs-accent)]'
-            }`}
-          >
-            {formatInrCompact(summary.latestProfitInr)}
+          <p className="tabular-nums mt-4 flex items-baseline gap-2.5">
+            <span
+              className={`text-[44px] leading-none font-light tracking-[-0.03em] sm:text-[52px] ${
+                summary.latestProfitInr !== null && summary.latestProfitInr < 0
+                  ? 'text-[#B91C1C]'
+                  : 'text-[#007956]'
+              }`}
+            >
+              {formatInrCompact(summary.latestProfitInr)}
+            </span>
           </p>
-          <p className="mt-2.5 text-[12px] text-[var(--fs-ink-muted)]">
-            Profitable in {summary.positiveProfitYears.length} of{' '}
-            {summary.totalReportedPeriods} reported FYs
+          <p className="mt-3 text-[13px] leading-relaxed text-[#6B7280]">
+            <strong className="tabular-nums font-medium text-[#0D0D0E]">
+              {formatPercent(summary.latestProfitMarginPct, 2)}
+            </strong>{' '}
+            net profit margin. Loss years:{' '}
+            {summary.negativeProfitYears.map(formatFinancialYearDisplay).join(', ') || 'None'}.
           </p>
         </article>
 
-        {/* Metric 3: Margin */}
-        <article className="p-6 sm:border-r sm:border-[var(--fs-border-subtle)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              Profit Margin
-            </span>
-            <span className="font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
-              {latestFy}
-            </span>
-          </div>
-          <p className="tabular-nums mt-3 text-[30px] leading-none font-medium tracking-[-0.025em] text-[var(--fs-ink)]">
-            {formatPercent(summary.latestProfitMarginPct, 2)}
-          </p>
-          <p className="mt-2.5 text-[12px] text-[var(--fs-ink-muted)]">
-            Loss years:{' '}
-            {summary.negativeProfitYears.map(formatFinancialYearDisplay).join(', ') || 'None'}
-          </p>
-        </article>
-
-        {/* Metric 4: Growth with transparent warning */}
-        <article
-          className={`p-6 ${hasDistortedPrior ? 'bg-[#FFFDF8]' : ''}`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              {hasDistortedPrior ? '2-Yr Rev. Growth' : 'YoY Rev. Growth'}
-            </span>
-            <span className="font-mono text-[10.5px] whitespace-nowrap text-[var(--fs-ink-faint)]">
+        {/* Column 3: Growth with transparent warning */}
+        <article className={`p-8 sm:p-10 ${hasDistortedPrior ? 'bg-[#FFFDFB]' : ''}`}>
+          <div className="flex items-center justify-between gap-2 text-[12px] text-[#6B7280]">
+            <span>{hasDistortedPrior ? '2-Yr Revenue Growth' : 'YoY Revenue Growth'}</span>
+            <span className="font-mono text-[11px] whitespace-nowrap text-[#99A1AF]">
               {hasDistortedPrior && summary.referenceComparison
                 ? `${summary.referenceComparison.baseYear.slice(2, 4)}–${summary.referenceComparison.targetYear.slice(-2)}`
                 : summary.latestComparisonYear
@@ -107,11 +85,10 @@ export function FinancialHighlights({ summary }: FinancialHighlightsProps) {
           </div>
           {hasDistortedPrior && summary.referenceComparison ? (
             <>
-              <p className="tabular-nums mt-3 flex items-center gap-1 text-[30px] leading-none font-medium tracking-[-0.025em] text-[var(--fs-accent)]">
+              <p className="tabular-nums mt-4 text-[44px] leading-none font-light tracking-[-0.03em] text-[#4F39F6] sm:text-[52px]">
                 {formatPercent(summary.referenceComparison.revenuePctChange, 1, true)}
-                <ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" />
               </p>
-              <p className="mt-2.5 flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--fs-warning)]">
+              <p className="mt-3 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[#B45309]">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   1-yr YoY ({formatPercent(summary.latestGrowthPct, 0, true)}) distorted by FY 2023–24 unit flag
@@ -120,10 +97,10 @@ export function FinancialHighlights({ summary }: FinancialHighlightsProps) {
             </>
           ) : (
             <>
-              <p className="tabular-nums mt-3 text-[30px] leading-none font-medium tracking-[-0.025em] text-[var(--fs-ink)]">
+              <p className="tabular-nums mt-4 text-[44px] leading-none font-light tracking-[-0.03em] text-[#0D0D0E] sm:text-[52px]">
                 {formatPercent(summary.latestGrowthPct, 1, true)}
               </p>
-              <p className="mt-2.5 text-[12px] text-[var(--fs-ink-muted)]">
+              <p className="mt-3 text-[13px] leading-relaxed text-[#6B7280]">
                 {summary.latestGrowthNote ?? 'Single-year comparison'}
               </p>
             </>

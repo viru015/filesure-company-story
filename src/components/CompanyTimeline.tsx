@@ -53,19 +53,19 @@ export function CompanyTimeline({ events }: CompanyTimelineProps) {
     <section
       id="story"
       aria-labelledby="story-heading"
-      className="fs-section-rule py-16 sm:py-24"
+      className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 sm:py-24"
     >
       <SectionHeading
         id="story-heading"
         eyebrow="Chronological Record"
         title="The Company Story"
-        description="Every corporate filing sequenced strictly by normalized filing date. Filing date is separated from financial year so late submissions and date contradictions stay transparent."
-        accent="teal"
+        description="Every corporate filing sequenced strictly by normalized filing date—keeping filing date distinct from financial year."
+        accent="indigo"
         rightSlot={
           <div
             role="tablist"
             aria-label="Filter timeline events"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--fs-border)]"
+            className="inline-flex flex-wrap gap-1 rounded-full border border-[#E5E7EB] bg-[#F3F4F6] p-1"
           >
             {FILTERS.map((f) => {
               const active = filter === f.key;
@@ -76,10 +76,10 @@ export function CompanyTimeline({ events }: CompanyTimelineProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(f.key)}
-                  className={`relative -mb-px cursor-pointer border-b-[1.5px] pb-2.5 text-[12.5px] whitespace-nowrap transition-colors ${
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-all ${
                     active
-                      ? 'border-[var(--fs-ink)] font-medium text-[var(--fs-ink)]'
-                      : 'border-transparent text-[var(--fs-ink-muted)] hover:text-[var(--fs-ink)]'
+                      ? 'bg-white text-[#0D0D0E] shadow-xs'
+                      : 'text-[#6B7280] hover:text-[#0D0D0E]'
                   }`}
                 >
                   {f.label}
@@ -90,92 +90,88 @@ export function CompanyTimeline({ events }: CompanyTimelineProps) {
         }
       />
 
-      {/* Editorial two-column chronology */}
-      <ol className="divide-y divide-[var(--fs-border-subtle)] border-t border-b border-[var(--fs-border)]">
-        {filtered.map((ev) => {
-          const isMissing = ev.category === 'missing-period';
-          const isSuperseded = ev.badge === 'Superseded';
-          const isCritical = ev.isAnomaly && !isMissing;
+      <div className="seq-frame p-3 sm:p-5">
+        <ol className="divide-y divide-[#F3F4F6] overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-white">
+          {filtered.map((ev) => {
+            const isMissing = ev.category === 'missing-period';
+            const isSuperseded = ev.badge === 'Superseded';
+            const isCritical = ev.isAnomaly && !isMissing;
 
-          return (
-            <li
-              key={ev.id}
-              className={`grid gap-3 py-5 transition-colors sm:grid-cols-12 sm:gap-6 sm:py-6 ${
-                isMissing
-                  ? 'bg-[var(--fs-warning-soft)]/55 px-4 -mx-4 rounded-[6px]'
-                  : isCritical
-                    ? 'bg-[var(--fs-danger-soft)]/45 px-4 -mx-4 rounded-[6px]'
-                    : isSuperseded
-                      ? 'opacity-70'
-                      : 'hover:bg-[#F6F5F1]/70 sm:px-3 sm:-mx-3 sm:rounded-[6px]'
-              }`}
-            >
-              {/* Left date & FY metadata column */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-3 sm:flex-col sm:items-start sm:gap-1 sm:pt-0.5">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      isCritical
-                        ? 'bg-[var(--fs-danger)]'
-                        : isMissing
-                          ? 'bg-[var(--fs-warning)]'
-                          : ev.category === 'accounts-revised'
-                            ? 'bg-[var(--fs-warning)]'
+            return (
+              <li
+                key={ev.id}
+                className={`grid gap-3 px-5 py-5 transition-colors sm:grid-cols-12 sm:gap-6 sm:px-6 ${
+                  isMissing
+                    ? 'bg-[#FFFBEB]/65'
+                    : isCritical
+                      ? 'bg-[#FEF2F2]/55'
+                      : isSuperseded
+                        ? 'opacity-70'
+                        : 'hover:bg-[#F9FAFB]'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-3 sm:flex-col sm:items-start sm:gap-1 sm:pt-0.5">
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        isCritical
+                          ? 'bg-[#DC2626]'
+                          : isMissing || ev.category === 'accounts-revised'
+                            ? 'bg-[#F59E0B]'
                             : ev.category === 'fundraising' || ev.category === 'accounts'
-                              ? 'bg-[var(--fs-accent)]'
-                              : 'bg-[var(--fs-ink)]/55'
-                    }`}
-                  />
-                  <span
-                    className={`font-mono text-[12px] font-medium ${
-                      isMissing ? 'text-[var(--fs-warning)]' : 'text-[var(--fs-ink)]'
-                    }`}
-                  >
-                    {ev.filedDate ? formatDisplayDate(ev.filedDate) : 'No filing date'}
-                  </span>
+                              ? 'bg-[#00BB7F]'
+                              : 'bg-[#4F39F6]'
+                      }`}
+                    />
+                    <span
+                      className={`font-mono text-[12px] font-medium ${
+                        isMissing ? 'text-[#B45309]' : 'text-[#0D0D0E]'
+                      }`}
+                    >
+                      {ev.filedDate ? formatDisplayDate(ev.filedDate) : 'No filing date'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pl-4 font-mono text-[10.5px] text-[#99A1AF]">
+                    {ev.financialYear && (
+                      <span>{formatFinancialYearDisplay(ev.financialYear)}</span>
+                    )}
+                    {ev.filingId && <span>#{ev.filingId}</span>}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 pl-4 font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
-                  {ev.financialYear && (
-                    <span>{formatFinancialYearDisplay(ev.financialYear)}</span>
+
+                <div className="pl-4 sm:col-span-7 sm:pl-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[15px] font-medium text-[#0D0D0E]">
+                      {ev.title}
+                    </h3>
+                    {ev.badge && <Badge tone={ev.badgeTone}>{ev.badge}</Badge>}
+                  </div>
+                  <p className="mt-1 text-[13.5px] leading-[1.6] text-[#4A5565]">
+                    {ev.summary}
+                  </p>
+                </div>
+
+                <div className="pl-4 sm:col-span-2 sm:pt-0.5 sm:pl-0 sm:text-right">
+                  {ev.highlightValue && (
+                    <span
+                      className={`tabular-nums text-[15px] font-medium ${
+                        isMissing
+                          ? 'text-[#B45309]'
+                          : isCritical
+                            ? 'text-[#B91C1C]'
+                            : 'text-[#0D0D0E]'
+                      }`}
+                    >
+                      {ev.highlightValue}
+                    </span>
                   )}
-                  {ev.filingId && <span>#{ev.filingId}</span>}
                 </div>
-              </div>
-
-              {/* Center narrative column */}
-              <div className="pl-4 sm:col-span-7 sm:pl-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[15.5px] font-medium tracking-[-0.01em] text-[var(--fs-ink)]">
-                    {ev.title}
-                  </h3>
-                  {ev.badge && <Badge tone={ev.badgeTone}>{ev.badge}</Badge>}
-                </div>
-                <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[var(--fs-ink-secondary)]">
-                  {ev.summary}
-                </p>
-              </div>
-
-              {/* Right highlight value */}
-              <div className="pl-4 sm:col-span-2 sm:pl-0 sm:text-right sm:pt-0.5">
-                {ev.highlightValue && (
-                  <span
-                    className={`tabular-nums text-[15px] font-medium ${
-                      isMissing
-                        ? 'text-[var(--fs-warning)]'
-                        : isCritical
-                          ? 'text-[var(--fs-danger)]'
-                          : 'text-[var(--fs-ink)]'
-                    }`}
-                  >
-                    {ev.highlightValue}
-                  </span>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </section>
   );
 }
