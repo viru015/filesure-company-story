@@ -1,15 +1,17 @@
 import { AlertCircle } from 'lucide-react';
 import { formatFinancialYearDisplay } from '../engine/dates';
-import type { FinancialSummary } from '../engine/types';
+import type { AnnualFinancialRecord, FinancialSummary } from '../engine/types';
 import { formatInrCompact, formatPercent } from '../engine/units';
 
 interface FinancialHighlightsProps {
   summary: FinancialSummary;
+  annualSeries: AnnualFinancialRecord[];
 }
 
-export function FinancialHighlights({ summary }: FinancialHighlightsProps) {
+export function FinancialHighlights({ summary, annualSeries }: FinancialHighlightsProps) {
   const latestFy = formatFinancialYearDisplay(summary.latestYear);
   const hasDistortedPrior = Boolean(summary.referenceComparison);
+  const firstReported = annualSeries.find((r) => !r.isMissing && r.revenueInr !== null) ?? null;
 
   return (
     <section
@@ -22,7 +24,9 @@ export function FinancialHighlights({ summary }: FinancialHighlightsProps) {
         id="highlights-heading"
         className="max-w-[42ch] text-[24px] leading-[1.35] font-light tracking-[-0.015em] text-[#0D0D0E] sm:text-[30px]"
       >
-        From ₹18.4 L to ₹11.25 Cr across {summary.totalReportedPeriods} reported periods.{' '}
+        {firstReported && summary.latestRevenueInr !== null
+          ? `From ${formatInrCompact(firstReported.revenueInr)} to ${formatInrCompact(summary.latestRevenueInr)} across ${summary.totalReportedPeriods} reported periods.`
+          : `Financial summary across ${summary.totalReportedPeriods} reported periods.`}{' '}
         <span className="text-[#99A1AF]">
           Every rupee normalized to exact INR, with losses, revisions, and missing years shown without distortion.
         </span>
