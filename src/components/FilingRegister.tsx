@@ -195,7 +195,16 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
         <table className="w-full border-collapse text-left text-[12.5px]">
           <thead>
             <tr className="border-b border-[var(--fs-border)] bg-[var(--fs-bg)] text-[10.5px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              <th className="px-4 py-3">
+              <th
+                className="px-4 py-3"
+                aria-sort={
+                  sortField === 'id'
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => toggleSort('id')}
@@ -205,7 +214,16 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
                   <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                 </button>
               </th>
-              <th className="px-4 py-3">
+              <th
+                className="px-4 py-3"
+                aria-sort={
+                  sortField === 'form'
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => toggleSort('form')}
@@ -215,7 +233,16 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
                   <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                 </button>
               </th>
-              <th className="px-4 py-3">
+              <th
+                className="px-4 py-3"
+                aria-sort={
+                  sortField === 'filedDate'
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => toggleSort('filedDate')}
@@ -225,7 +252,16 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
                   <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                 </button>
               </th>
-              <th className="px-4 py-3">
+              <th
+                className="px-4 py-3"
+                aria-sort={
+                  sortField === 'financialYear'
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => toggleSort('financialYear')}
