@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #091321;
+  --color-navy-900: #0F1E33;
+  --color-navy-800: #182D4A;
+  --color-navy-700: #254166;
+  --color-navy-100: #E6ECF4;
+  --color-navy-50: #F2F5FA;
+
+  --color-paper: #F7F6F2;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #E3E0D8;
+  --color-border-strong: #C9C4B8;
+
+  --color-forest-700: #165B40;
+  --color-forest-600: #1E7452;
+  --color-forest-100: #E4F2EB;
+  --color-forest-50: #F1F8F4;
+
+  --color-amber-700: #92540A;
+  --color-amber-100: #FDF1DF;
+  --color-crimson-700: #9B2323;
+  --color-crimson-100: #FCEAEA;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-navy-900);
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle editorial card rule */
+.editorial-card {
+  background-color: #ffffff;
+  border: 1px solid #e3e0d8;
+  box-shadow: 0 1px 2px rgba(15, 30, 51, 0.03);
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #0f1e33;
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
