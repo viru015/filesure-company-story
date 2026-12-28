@@ -87,14 +87,14 @@ export function Header({ isFictional }: HeaderProps) {
         </a>
 
         {/* Desktop navigation */}
-        <nav aria-label="Primary sections" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary sections" className="hidden items-center gap-5 lg:flex lg:gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <a
                 key={item.href}
                 href={item.href}
-                className={`relative py-1 text-[13px] transition-colors ${
+                className={`relative py-1 text-[13px] whitespace-nowrap transition-colors ${
                   isActive
                     ? 'font-medium text-[var(--fs-ink)]'
                     : 'font-normal text-[var(--fs-ink-muted)] hover:text-[var(--fs-ink)]'
@@ -115,7 +115,7 @@ export function Header({ isFictional }: HeaderProps) {
         {/* Right slot: disclosure & mobile toggle */}
         <div className="flex items-center gap-3">
           {isFictional && (
-            <span className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--fs-warning-border)] bg-[var(--fs-warning-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--fs-warning)] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--fs-warning-border)] bg-[var(--fs-warning-soft)] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-[var(--fs-warning)] sm:inline-flex">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-[var(--fs-warning)]"
                 aria-hidden="true"
@@ -130,7 +130,7 @@ export function Header({ isFictional }: HeaderProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--fs-border)] bg-white text-[var(--fs-ink)] transition-colors hover:border-[var(--fs-border-strong)] md:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--fs-border)] bg-white text-[var(--fs-ink)] transition-colors hover:border-[var(--fs-border-strong)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function Header({ isFictional }: HeaderProps) {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--fs-border)] bg-white px-5 py-4 shadow-[var(--fs-shadow-md)] md:hidden"
+          className="border-t border-[var(--fs-border)] bg-white px-5 py-4 shadow-[var(--fs-shadow-md)] lg:hidden"
         >
           <ul className="space-y-1">
             {NAV_ITEMS.map((item) => {
