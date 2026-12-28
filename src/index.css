@@ -7,52 +7,55 @@
 }
 
 :root {
-  /* Palette — Warm Ivory, Deep Charcoal, Restrained Teal-Green Accent */
-  --fs-bg: #faf9f6;
-  --fs-bg-subtle: #f3f2ed;
+  /* True Sequence-inspired crisp neutral palette */
+  --fs-bg: #ffffff;
+  --fs-bg-subtle: #f9fafb;
+  --fs-bg-muted: #f3f4f6;
   --fs-surface: #ffffff;
-  --fs-surface-hover: #fdfdfb;
+  --fs-surface-hover: #fcfcfd;
 
-  --fs-ink: #181918;
-  --fs-ink-secondary: #4a4d49;
-  --fs-ink-muted: #6c706a;
-  --fs-ink-faint: #8e918b;
+  --fs-ink: #0d0d0e;
+  --fs-ink-secondary: #364153;
+  --fs-ink-muted: #4a5565;
+  --fs-ink-faint: #99a1af;
 
-  --fs-border: #e6e4dc;
-  --fs-border-strong: #d3d0c5;
-  --fs-border-subtle: #eeece5;
+  --fs-border: #e5e7eb;
+  --fs-border-strong: #d1d5db;
+  --fs-border-subtle: #f3f4f6;
 
-  --fs-accent: #0d6e59;
-  --fs-accent-hover: #0a5847;
-  --fs-accent-soft: #ebf5f2;
-  --fs-accent-border: #bfe0d7;
+  /* Brand Indigo / Periwinkle atmospheric accents */
+  --fs-indigo: #4f39f6;
+  --fs-indigo-soft: #eef2ff;
+  --fs-indigo-border: #c7d2fe;
+  --fs-periwinkle: #a4b3ff;
 
-  --fs-warning: #9a5b13;
-  --fs-warning-soft: #fdf5e8;
-  --fs-warning-border: #eed2a4;
+  /* Semantic financial status colors (pastel fill + crisp text) */
+  --fs-accent: #007956;
+  --fs-accent-hover: #005f43;
+  --fs-accent-soft: #ecfdf5;
+  --fs-accent-border: #a7f3d0;
 
-  --fs-danger: #a32626;
-  --fs-danger-soft: #fcf0f0;
-  --fs-danger-border: #efc4c4;
+  --fs-warning: #b45309;
+  --fs-warning-soft: #fffbeb;
+  --fs-warning-border: #fde68a;
 
-  /* Elevation */
-  --fs-shadow-xs: 0 1px 2px rgba(24, 25, 24, 0.03);
-  --fs-shadow-sm: 0 2px 8px rgba(24, 25, 24, 0.04), 0 1px 2px rgba(24, 25, 24, 0.02);
-  --fs-shadow-md: 0 12px 32px rgba(24, 25, 24, 0.06), 0 2px 6px rgba(24, 25, 24, 0.03);
+  --fs-danger: #b91c1c;
+  --fs-danger-soft: #fef2f2;
+  --fs-danger-border: #fecaca;
 
-  /* Radii */
-  --fs-radius-sm: 6px;
-  --fs-radius-md: 10px;
-  --fs-radius-lg: 14px;
+  /* Radii matching Sequence scale */
+  --fs-radius-sm: 8px;
+  --fs-radius-md: 12px;
+  --fs-radius-lg: 16px;
+  --fs-radius-xl: 24px;
 
-  /* Layout */
-  --fs-max-w: 1200px;
+  /* Shadows */
+  --fs-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --fs-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --fs-shadow-btn: 0 8px 20px rgba(0, 0, 0, 0.09);
 
   /* Motion */
   --fs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --fs-duration-fast: 160ms;
-  --fs-duration-base: 260ms;
-  --fs-duration-slow: 480ms;
 }
 
 @layer base {
@@ -77,37 +80,138 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--fs-accent);
+    outline: 2px solid var(--fs-indigo);
     outline-offset: 2px;
   }
 }
 
-/* Layered card surface */
-.fs-card {
-  background-color: var(--fs-surface);
+/* Announcement gradient strip (cool sky-blue -> white -> soft lavender) */
+.seq-announcement {
+  background: linear-gradient(
+    90deg,
+    #dbeafe 0%,
+    #eff6ff 25%,
+    #f5f3ff 52%,
+    #eef2ff 78%,
+    #e0e7ff 100%
+  );
+}
+
+/* Sequence-style crisp white hero with ambient dotted periwinkle/blue corners */
+.seq-hero-canvas {
+  position: relative;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.seq-hero-dots-left,
+.seq-hero-dots-right {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  width: 44%;
+  height: 78%;
+  background-image:
+    radial-gradient(rgba(98, 95, 255, 0.55) 1.3px, transparent 1.3px),
+    radial-gradient(rgba(48, 128, 255, 0.42) 1.1px, transparent 1.1px);
+  background-size: 14px 14px, 22px 22px;
+  background-position: 0 0, 7px 11px;
+}
+
+.seq-hero-dots-left {
+  left: -2%;
+  -webkit-mask-image: radial-gradient(ellipse 92% 95% at 4% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 78%);
+  mask-image: radial-gradient(ellipse 92% 95% at 4% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 78%);
+}
+
+.seq-hero-dots-right {
+  right: -2%;
+  -webkit-mask-image: radial-gradient(ellipse 92% 95% at 96% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 78%);
+  mask-image: radial-gradient(ellipse 92% 95% at 96% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 78%);
+}
+
+/* Soft radial atmospheric wash behind hero corners */
+.seq-hero-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 92%, rgba(164, 179, 255, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 92% 88%, rgba(141, 168, 255, 0.26) 0%, transparent 40%),
+    radial-gradient(circle at 50% 0%, rgba(238, 242, 255, 0.55) 0%, transparent 42%);
+}
+
+/* Luminous bento / section container */
+.seq-frame {
+  background-color: var(--fs-bg-subtle);
   border: 1px solid var(--fs-border);
-  border-radius: var(--fs-radius-md);
+  border-radius: var(--fs-radius-xl);
+}
+
+.seq-card {
+  background-color: #ffffff;
+  border: 1px solid var(--fs-border);
+  border-radius: var(--fs-radius-lg);
   box-shadow: var(--fs-shadow-xs);
   transition:
-    border-color var(--fs-duration-fast) var(--fs-ease),
-    box-shadow var(--fs-duration-fast) var(--fs-ease);
+    border-color 180ms var(--fs-ease),
+    box-shadow 180ms var(--fs-ease);
 }
 
-.fs-card-interactive:hover {
+.seq-card:hover {
   border-color: var(--fs-border-strong);
-  box-shadow: var(--fs-shadow-sm);
 }
 
-/* Editorial hairline section divider */
-.fs-section-rule {
-  border-top: 1px solid var(--fs-border);
+/* Primary Sequence squircle-pill button */
+.seq-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 16px;
+  background-color: #0d0d0e;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: var(--fs-shadow-btn);
+  transition:
+    background-color 160ms var(--fs-ease),
+    transform 160ms var(--fs-ease),
+    border-radius 160ms var(--fs-ease);
+}
+.seq-btn-primary:hover {
+  background-color: #29292c;
+}
+.seq-btn-primary:active {
+  transform: scale(0.98);
+  border-radius: 14px;
 }
 
-/* Subtle entrance transition */
-@keyframes fsFadeUp {
+/* Dark contrast enterprise band */
+.seq-dark-band {
+  background:
+    radial-gradient(ellipse 65% 55% at 88% 10%, rgba(79, 57, 246, 0.16), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 12% 95%, rgba(48, 128, 255, 0.12), transparent 60%),
+    #0d0d0e;
+  border-radius: 24px;
+}
+
+/* Periwinkle mesh CTA strip */
+.seq-mesh-card {
+  background:
+    radial-gradient(circle at 12% 85%, rgba(141, 168, 255, 0.34), transparent 45%),
+    radial-gradient(circle at 88% 20%, rgba(181, 170, 255, 0.38), transparent 46%),
+    #f8f9ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 24px;
+}
+
+/* Subtle entrance */
+@keyframes seqFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -116,27 +220,26 @@
 }
 
 .fs-enter {
-  animation: fsFadeUp var(--fs-duration-slow) var(--fs-ease) both;
+  animation: seqFadeUp 520ms var(--fs-ease) both;
 }
 
-/* Skip link for keyboard navigation */
+/* Skip link */
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--fs-ink);
+  background: #0d0d0e;
   color: #ffffff;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
-  border-radius: var(--fs-radius-sm);
+  border-radius: 8px;
 }
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
 }
 
-/* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

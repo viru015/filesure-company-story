@@ -1,5 +1,4 @@
 import type { AnomalyRecord } from '../engine/types';
-import { SectionHeading } from './SectionHeading';
 
 interface MethodologySectionProps {
   anomalies: AnomalyRecord[];
@@ -9,32 +8,32 @@ const STEPS = [
   {
     num: '01',
     title: 'Financial Normalization',
-    body: 'Every monetary field in Accounts filings is converted to exact Indian Rupees (INR) internally before aggregation or comparison: rupees (×1), lakhs (×1,00,000), and crores (×1,00,00,000). The interface formats figures in readable ₹ L or ₹ Cr while keeping exact INR in tooltips and tables.',
+    body: 'Every monetary field in Accounts filings is converted to exact Indian Rupees (INR) internally before aggregation: rupees (×1), lakhs (×1,00,000), and crores (×1,00,00,000).',
   },
   {
     num: '02',
     title: 'Revenue & Profit Calculations',
-    body: 'Profit margin is Net Profit ÷ Revenue (null when revenue is zero). Year-over-year percentage changes are suppressed when the prior base is zero or negative, avoiding misleading percentages during loss-to-profit transitions.',
+    body: 'Profit margin is Net Profit ÷ Revenue (null when revenue is zero). YoY percentages are suppressed across zero or negative bases to prevent misleading growth figures.',
   },
   {
     num: '03',
     title: 'Duplicate Filing Handling',
-    body: 'Rows are fingerprinted using filing ID plus normalized content (ISO date and exact INR figures). Identical duplicates like S1081 (29/10/2019 vs 2019-10-29) count once in financial totals while both raw rows remain visible in the Filing Explorer.',
+    body: 'Rows are fingerprinted by filing ID plus normalized content (ISO date and exact INR figures). Duplicate S1081 counts once while both raw rows remain visible in the Filing Explorer.',
   },
   {
     num: '04',
     title: 'Revised Filing Precedence',
-    body: 'When multiple Accounts filings share a financial year, the engine selects the submission marked "Revised" (tie-broken by latest filing date) as primary. For FY 2021–22, S1171 supersedes S1166; both records remain preserved for audit inspection.',
+    body: 'When multiple Accounts filings share a financial year, the filing marked "Revised" is selected as primary. For FY 2021–22, S1171 supersedes S1166 with full audit history kept.',
   },
   {
     num: '05',
     title: 'Missing-Year Representation',
-    body: 'Absent financial years between the earliest and latest reported periods (FY 2020–21) are represented as explicit empty gaps—never zero revenue or zero profit. Comparisons spanning a missing year disclose the gap directly.',
+    body: 'Absent financial years (FY 2020–21) are represented as explicit empty gaps—never zero revenue or zero profit. Comparisons spanning a missing year disclose the gap directly.',
   },
   {
     num: '06',
-    title: 'Data-Quality Limitations',
-    body: 'Suspected unit-label mismatches (S1239) and chronological contradictions (S1190 vs S1102) are never silently corrected or explained away. All parsing, math, and detection execute locally in strict TypeScript with zero LLM APIs.',
+    title: 'Zero Silent Edits',
+    body: 'Suspected unit-label mismatches (S1239) and date contradictions (S1190 vs S1102) are never silently corrected. Everything executes deterministically in TypeScript with zero LLM APIs.',
   },
 ];
 
@@ -45,51 +44,63 @@ export function MethodologySection({ anomalies }: MethodologySectionProps) {
     <section
       id="methodology"
       aria-labelledby="methodology-heading"
-      className="fs-section-rule py-16 sm:py-24"
+      className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 sm:py-16"
     >
-      <SectionHeading
-        id="methodology-heading"
-        eyebrow="Methodology & Transparency"
-        title="How These Conclusions Were Reached"
-        description="Every figure on this page is reproducible directly from the unchanged source dataset using deterministic financial rules."
-      />
-
-      <div className="grid gap-x-10 gap-y-8 border-t border-[var(--fs-border)] pt-8 md:grid-cols-2 lg:grid-cols-3">
-        {STEPS.map((item) => (
-          <article key={item.num}>
-            <span className="font-mono text-[11px] font-medium text-[var(--fs-accent)]">
-              {item.num}
-            </span>
-            <h3 className="mt-2 text-[16px] font-medium tracking-[-0.01em] text-[var(--fs-ink)]">
-              {item.title}
-            </h3>
-            <p className="mt-2 text-[13.5px] leading-[1.65] text-[var(--fs-ink-secondary)]">
-              {item.body}
-            </p>
-          </article>
-        ))}
-      </div>
-
-      {unresolved.length > 0 && (
-        <div className="mt-12 rounded-[10px] border border-[var(--fs-danger-border)] bg-[var(--fs-danger-soft)]/55 p-6">
-          <h3 className="text-[11px] font-semibold tracking-[0.12em] text-[var(--fs-danger)] uppercase">
-            Remaining Unresolved Items ({unresolved.length})
-          </h3>
-          <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--fs-ink-secondary)]">
-            {unresolved.map((u) => (
-              <li key={u.id} className="flex gap-2.5">
-                <span className="font-mono text-[11px] font-medium text-[var(--fs-danger)] shrink-0 mt-0.5">
-                  {u.id}
-                </span>
-                <span>
-                  <strong className="font-medium text-[var(--fs-ink)]">{u.title}:</strong>{' '}
-                  {u.resolutionNote}
-                </span>
-              </li>
-            ))}
-          </ul>
+      {/* Signature Sequence DARK rounded-[24px] contrast band */}
+      <div className="seq-dark-band px-6 py-14 text-white sm:px-12 sm:py-20">
+        <div className="max-w-2xl">
+          <p className="text-[12px] font-medium tracking-[0.1em] text-[#A4B3FF] uppercase">
+            Methodology &amp; Auditability
+          </p>
+          <h2
+            id="methodology-heading"
+            className="mt-3 font-serif text-[36px] leading-[1.08] font-light tracking-[-0.02em] text-white sm:text-[46px]"
+          >
+            Built for transparent verification
+          </h2>
+          <p className="mt-3 text-[15.5px] leading-[1.6] font-light text-white/65">
+            Every figure on this page is reproducible directly from the unchanged source dataset using deterministic financial rules.
+          </p>
         </div>
-      )}
+
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {STEPS.map((item) => (
+            <article
+              key={item.num}
+              className="rounded-[16px] border border-white/12 bg-white/[0.04] p-6 transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+            >
+              <span className="font-mono text-[11px] font-medium text-[#A4B3FF]">
+                {item.num}
+              </span>
+              <h3 className="mt-3 text-[16px] font-medium text-white">{item.title}</h3>
+              <p className="mt-2 text-[13.5px] leading-[1.62] font-light text-white/65">
+                {item.body}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {unresolved.length > 0 && (
+          <div className="mt-10 rounded-[16px] border border-red-400/25 bg-red-500/[0.08] p-6">
+            <h3 className="text-[11px] font-semibold tracking-[0.12em] text-red-300 uppercase">
+              Remaining Unresolved Items ({unresolved.length})
+            </h3>
+            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-white/75">
+              {unresolved.map((u) => (
+                <li key={u.id} className="flex gap-2.5">
+                  <span className="mt-0.5 shrink-0 font-mono text-[11px] font-medium text-red-300">
+                    {u.id}
+                  </span>
+                  <span>
+                    <strong className="font-medium text-white">{u.title}:</strong>{' '}
+                    {u.resolutionNote}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

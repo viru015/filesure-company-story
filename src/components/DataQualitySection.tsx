@@ -31,16 +31,16 @@ function tierLabel(tier: Exclude<TierFilter, 'all'>): string {
   }
 }
 
-function tierAccentBorder(tier: Exclude<TierFilter, 'all'>): string {
+function dotColor(tier: Exclude<TierFilter, 'all'>): string {
   switch (tier) {
     case 'critical-unresolved':
-      return 'border-l-[var(--fs-danger)]';
+      return 'bg-[#DC2626]';
     case 'high-unresolved':
-      return 'border-l-[var(--fs-warning)]';
+      return 'bg-[#F59E0B]';
     case 'resolved':
-      return 'border-l-[var(--fs-accent)]';
+      return 'bg-[#00BB7F]';
     case 'info':
-      return 'border-l-[var(--fs-border-strong)]';
+      return 'bg-[#625FFF]';
   }
 }
 
@@ -71,7 +71,7 @@ function statusBadge(a: AnomalyRecord) {
     );
   }
   return (
-    <Badge tone="neutral">
+    <Badge tone="indigo">
       <Info className="h-3 w-3" aria-hidden="true" />
       Observation
     </Badge>
@@ -153,209 +153,177 @@ export function DataQualitySection({ anomalies }: DataQualitySectionProps) {
     <section
       id="data-quality"
       aria-labelledby="data-quality-heading"
-      className="fs-section-rule py-16 sm:py-24"
+      className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 sm:py-24"
     >
       <SectionHeading
         id="data-quality-heading"
-        eyebrow="Data Quality & Audit Registry"
-        title="What Stands Out — and What Remains Unresolved"
-        description="Every filing was audited deterministically. Actual data errors are kept strictly distinct from resolved formatting issues and potentially legitimate business events."
+        eyebrow="Audit Watchtower"
+        title="Data Quality & Unresolved Anomalies"
+        description="Every filing was audited deterministically—separating critical unresolved errors from resolved normalization issues and potentially legitimate business events."
         accent="danger"
       />
 
-      {/* Restrained 4-tier summary strip */}
-      <div className="fs-card mb-7 grid divide-y divide-[var(--fs-border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
-        {(
-          [
-            {
-              key: 'critical-unresolved' as const,
-              label: 'Critical Unresolved',
-              desc: 'Verify before relying on record',
-              color: 'text-[var(--fs-danger)]',
-            },
-            {
-              key: 'high-unresolved' as const,
-              label: 'High Unresolved',
-              desc: 'Missing statutory period gap',
-              color: 'text-[var(--fs-warning)]',
-            },
-            {
-              key: 'resolved' as const,
-              label: 'Resolved in Engine',
-              desc: 'Handled with audit trail intact',
-              color: 'text-[var(--fs-accent)]',
-            },
-            {
-              key: 'info' as const,
-              label: 'Informational',
-              desc: 'Business events & coverage notes',
-              color: 'text-[var(--fs-ink)]',
-            },
-          ] as const
-        ).map((item, idx) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() =>
-              setTierFilter((prev) => (prev === item.key ? 'all' : item.key))
-            }
-            className={`cursor-pointer p-5 text-left transition-colors hover:bg-[var(--fs-bg)] ${
-              idx < 3 ? 'lg:border-r lg:border-[var(--fs-border-subtle)]' : ''
-            } ${idx % 2 === 0 ? 'sm:border-r sm:border-[var(--fs-border-subtle)]' : ''} ${
-              idx < 2 ? 'sm:border-b sm:border-[var(--fs-border-subtle)] lg:border-b-0' : ''
-            } ${tierFilter === item.key ? 'bg-[var(--fs-bg)]' : ''}`}
+      {/* Sequence Watchtower-style outer #f9fafb rounded-[24px] frame */}
+      <div className="seq-frame p-4 sm:p-6">
+        {/* Top segmented bar */}
+        <div className="mb-5 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div
+            role="tablist"
+            aria-label="Filter anomaly registry"
+            className="inline-flex flex-wrap gap-1 rounded-full border border-[#E5E7EB] bg-[#F3F4F6] p-1"
           >
-            <div className="text-[11px] font-semibold tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-              {item.label}
-            </div>
-            <div className={`tabular-nums mt-2 text-[28px] leading-none font-medium ${item.color}`}>
-              {counts[item.key]}
-            </div>
-            <p className="mt-1.5 text-[11.5px] text-[var(--fs-ink-muted)]">{item.desc}</p>
-          </button>
-        ))}
-      </div>
+            {(
+              [
+                { key: 'all', label: `All (${anomalies.length})` },
+                {
+                  key: 'critical-unresolved',
+                  label: `${tierLabel('critical-unresolved')} (${counts['critical-unresolved']})`,
+                },
+                {
+                  key: 'high-unresolved',
+                  label: `${tierLabel('high-unresolved')} (${counts['high-unresolved']})`,
+                },
+                {
+                  key: 'resolved',
+                  label: `${tierLabel('resolved')} (${counts.resolved})`,
+                },
+                {
+                  key: 'info',
+                  label: `${tierLabel('info')} (${counts.info})`,
+                },
+              ] as Array<{ key: TierFilter; label: string }>
+            ).map((tab) => {
+              const active = tierFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTierFilter(tab.key)}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-medium whitespace-nowrap transition-all ${
+                    active
+                      ? 'bg-white text-[#0D0D0E] shadow-xs'
+                      : 'text-[#6B7280] hover:text-[#0D0D0E]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Filter underline tabs */}
-      <div
-        role="tablist"
-        aria-label="Filter anomaly registry"
-        className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--fs-border)]"
-      >
-        {(
-          [
-            { key: 'all', label: `All (${anomalies.length})` },
-            {
-              key: 'critical-unresolved',
-              label: `${tierLabel('critical-unresolved')} (${counts['critical-unresolved']})`,
-            },
-            {
-              key: 'high-unresolved',
-              label: `${tierLabel('high-unresolved')} (${counts['high-unresolved']})`,
-            },
-            {
-              key: 'resolved',
-              label: `${tierLabel('resolved')} (${counts.resolved})`,
-            },
-            {
-              key: 'info',
-              label: `${tierLabel('info')} (${counts.info})`,
-            },
-          ] as Array<{ key: TierFilter; label: string }>
-        ).map((tab) => {
-          const active = tierFilter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTierFilter(tab.key)}
-              className={`-mb-px cursor-pointer border-b-[1.5px] pb-2.5 text-[12.5px] whitespace-nowrap transition-colors ${
-                active
-                  ? 'border-[var(--fs-ink)] font-medium text-[var(--fs-ink)]'
-                  : 'border-transparent text-[var(--fs-ink-muted)] hover:text-[var(--fs-ink)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+          <span className="font-mono text-[11px] text-[#99A1AF]">
+            Showing {visible.length} of {anomalies.length} audit findings
+          </span>
+        </div>
 
-      {/* Accordion list */}
-      <div className="space-y-3">
-        {visible.map((a) => {
-          const expanded = expandedIds.has(a.id);
-          const tier = getTier(a);
-          const conclusion = conclusionsCopy(a);
+        {/* Nested white triage cards */}
+        <div className="space-y-2.5">
+          {visible.map((a) => {
+            const expanded = expandedIds.has(a.id);
+            const tier = getTier(a);
+            const conclusion = conclusionsCopy(a);
 
-          return (
-            <article
-              key={a.id}
-              className={`fs-card overflow-hidden border-l-[3px] ${tierAccentBorder(tier)}`}
-            >
-              <button
-                type="button"
-                onClick={() => toggle(a.id)}
-                aria-expanded={expanded}
-                className="flex w-full cursor-pointer items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--fs-surface-hover)]"
+            return (
+              <article
+                key={a.id}
+                className="overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-white transition-colors hover:border-[#D1D5DB]"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
-                      {a.id}
-                    </span>
-                    {statusBadge(a)}
-                    <Badge tone="neutral">{a.category}</Badge>
-                    {a.affectedFinancialYears.length > 0 && (
-                      <span className="font-mono text-[10.5px] text-[var(--fs-ink-muted)]">
-                        {a.affectedFinancialYears.map(formatFinancialYearDisplay).join(', ')}
-                      </span>
+                <button
+                  type="button"
+                  onClick={() => toggle(a.id)}
+                  aria-expanded={expanded}
+                  className="flex w-full cursor-pointer items-start justify-between gap-4 px-5 py-4 text-left"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`mt-2 h-2 w-2 shrink-0 rounded-full ${dotColor(tier)}`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[10.5px] text-[#99A1AF]">
+                          {a.id}
+                        </span>
+                        {statusBadge(a)}
+                        <Badge tone="neutral">{a.category}</Badge>
+                        {a.affectedFinancialYears.length > 0 && (
+                          <span className="font-mono text-[10.5px] text-[#6B7280]">
+                            {a.affectedFinancialYears
+                              .map(formatFinancialYearDisplay)
+                              .join(', ')}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-[15px] font-medium text-[#0D0D0E]">
+                        {a.title}
+                      </h3>
+                      {a.affectedFilingIds.length > 0 && (
+                        <p className="mt-1 font-mono text-[11px] text-[#99A1AF]">
+                          Ref: {a.affectedFilingIds.join(', ')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <span className="mt-1 shrink-0 text-[#99A1AF]">
+                    {expanded ? (
+                      <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
                     )}
-                  </div>
-                  <h3 className="text-[15px] font-medium text-[var(--fs-ink)]">
-                    {a.title}
-                  </h3>
-                  {a.affectedFilingIds.length > 0 && (
-                    <p className="mt-1 font-mono text-[11px] text-[var(--fs-ink-faint)]">
-                      Ref: {a.affectedFilingIds.join(', ')}
-                    </p>
-                  )}
-                </div>
+                  </span>
+                </button>
 
-                <span className="mt-1 shrink-0 text-[var(--fs-ink-muted)]">
-                  {expanded ? (
-                    <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </span>
-              </button>
-
-              {expanded && (
-                <div className="border-t border-[var(--fs-border-subtle)] bg-[var(--fs-bg)]/65 px-5 py-5 text-[13px] leading-[1.62] text-[var(--fs-ink-secondary)]">
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <div>
-                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
-                        What was detected
-                      </h4>
-                      <p className="mt-1.5">{a.observed}</p>
-                    </div>
-                    <div>
-                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
-                        Why it matters
-                      </h4>
-                      <p className="mt-1.5">{a.whyItMatters}</p>
-                    </div>
-                    <div>
-                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
-                        Engine handling &amp; status
-                      </h4>
-                      <p className="mt-1.5">{a.actionTaken}</p>
-                      <p className="mt-1.5 font-medium text-[var(--fs-ink)]">
-                        {a.resolutionNote}
-                      </p>
-                    </div>
-                    <div>
-                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
-                        What can &amp; cannot be concluded
-                      </h4>
-                      <p className="mt-1.5">
-                        <strong className="font-medium text-[var(--fs-ink)]">Can conclude:</strong>{' '}
-                        {conclusion.canConclude}
-                      </p>
-                      <p className="mt-1.5">
-                        <strong className="font-medium text-[var(--fs-ink)]">Cannot conclude:</strong>{' '}
-                        {conclusion.cannotConclude}
-                      </p>
+                {expanded && (
+                  <div className="border-t border-[#F3F4F6] bg-[#F9FAFB] px-5 py-5 pl-10 text-[13px] leading-[1.6] text-[#364153]">
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <div>
+                        <h4 className="text-[10.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
+                          What was detected
+                        </h4>
+                        <p className="mt-1.5">{a.observed}</p>
+                      </div>
+                      <div>
+                        <h4 className="text-[10.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
+                          Why it matters
+                        </h4>
+                        <p className="mt-1.5">{a.whyItMatters}</p>
+                      </div>
+                      <div>
+                        <h4 className="text-[10.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
+                          Engine handling &amp; status
+                        </h4>
+                        <p className="mt-1.5">{a.actionTaken}</p>
+                        <p className="mt-1.5 font-medium text-[#0D0D0E]">
+                          {a.resolutionNote}
+                        </p>
+                      </div>
+                      <div>
+                        <h4 className="text-[10.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
+                          What can &amp; cannot be concluded
+                        </h4>
+                        <p className="mt-1.5">
+                          <strong className="font-medium text-[#0D0D0E]">
+                            Can conclude:
+                          </strong>{' '}
+                          {conclusion.canConclude}
+                        </p>
+                        <p className="mt-1.5">
+                          <strong className="font-medium text-[#0D0D0E]">
+                            Cannot conclude:
+                          </strong>{' '}
+                          {conclusion.cannotConclude}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
+                )}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

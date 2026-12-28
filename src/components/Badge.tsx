@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type BadgeTone = 'neutral' | 'green' | 'amber' | 'red' | 'charcoal' | 'navy';
+export type BadgeTone = 'neutral' | 'green' | 'amber' | 'red' | 'indigo' | 'charcoal' | 'navy';
 
 interface BadgeProps {
   tone?: BadgeTone;
@@ -9,18 +9,19 @@ interface BadgeProps {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-[#F3F2ED] text-[#4A4D49] border-[#E0DDD4]',
-  green: 'bg-[#EBF5F2] text-[#0D6E59] border-[#BFE0D7]',
-  amber: 'bg-[#FDF5E8] text-[#9A5B13] border-[#EED2A4]',
-  red: 'bg-[#FCF0F0] text-[#A32626] border-[#EFC4C4]',
-  charcoal: 'bg-[#181918] text-white border-[#181918]',
-  navy: 'bg-[#F0F1EE] text-[#181918] border-[#D7D8D3]',
+  neutral: 'bg-[#F3F4F6] text-[#364153] border-[#E5E7EB]',
+  green: 'bg-[#ECFDF5] text-[#007956] border-[#A7F3D0]',
+  amber: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+  red: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+  indigo: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]',
+  charcoal: 'bg-[#0D0D0E] text-white border-[#0D0D0E]',
+  navy: 'bg-[#F3F4F6] text-[#0D0D0E] border-[#E5E7EB]',
 };
 
 export function Badge({ tone = 'neutral', children, className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-[2px] text-[11px] font-medium tracking-[0.01em] whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-[2px] text-[11px] font-medium whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

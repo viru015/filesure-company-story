@@ -113,10 +113,10 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
       flags.push(<Badge key="unit" tone="red">Unit Flag</Badge>);
     }
     if (f.dateFormat === 'DD/MM/YYYY') {
-      flags.push(<Badge key="dt" tone="neutral">DD/MM/YYYY</Badge>);
+      flags.push(<Badge key="dt" tone="indigo">DD/MM/YYYY</Badge>);
     }
     if (flags.length === 0) {
-      return <span className="text-[11px] text-[var(--fs-ink-faint)]">Clean</span>;
+      return <span className="text-[11px] text-[#99A1AF]">Clean</span>;
     }
     return <div className="flex flex-wrap gap-1">{flags}</div>;
   };
@@ -125,20 +125,20 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
     <section
       id="filings"
       aria-labelledby="register-heading"
-      className="fs-section-rule py-16 sm:py-24"
+      className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 sm:py-24"
     >
       <SectionHeading
         id="register-heading"
         eyebrow="Source Ledger"
         title="Filing Explorer"
-        description="Every raw row from the source extract is preserved—including the duplicate S1081 copy and superseded FY 2021–22 filing. Select any row to inspect raw details."
+        description="Every raw row from the source extract is preserved—including duplicate S1081 and superseded FY 2021–22. Expand any row to verify raw strings and exact INR conversions."
       />
 
       {/* Controls */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fs-ink-muted)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#99A1AF]"
             aria-hidden="true"
           />
           <label htmlFor="filing-search" className="sr-only">
@@ -150,7 +150,7 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search ID, form, person, FY..."
-            className="w-full rounded-[6px] border border-[var(--fs-border)] bg-white py-2 pl-9 pr-3 text-[12.5px] text-[var(--fs-ink)] placeholder:text-[var(--fs-ink-faint)] focus:border-[var(--fs-ink)] focus:outline-none"
+            className="w-full rounded-full border border-[#E5E7EB] bg-white py-2 pl-9 pr-4 text-[12.5px] text-[#0D0D0E] placeholder:text-[#99A1AF] focus:border-[#4F39F6] focus:outline-none"
           />
         </div>
 
@@ -163,7 +163,7 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
               id="form-type-filter"
               value={formFilter}
               onChange={(e) => setFormFilter(e.target.value)}
-              className="rounded-[6px] border border-[var(--fs-border)] bg-white px-3 py-2 text-[12.5px] text-[var(--fs-ink)] focus:border-[var(--fs-ink)] focus:outline-none"
+              className="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-[12.5px] text-[#0D0D0E] focus:border-[#4F39F6] focus:outline-none"
             >
               <option value="all">All filing types</option>
               {formTypes.map((ft) => (
@@ -174,217 +174,222 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
             </select>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-[var(--fs-ink-secondary)]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-[#4A5565]">
             <input
               type="checkbox"
               checked={showDuplicates}
               onChange={(e) => setShowDuplicates(e.target.checked)}
-              className="h-3.5 w-3.5 rounded-[3px] accent-[var(--fs-ink)]"
+              className="h-3.5 w-3.5 rounded-[4px] accent-[#0D0D0E]"
             />
             Show duplicate rows
           </label>
 
-          <span className="font-mono text-[11px] text-[var(--fs-ink-faint)]">
+          <span className="font-mono text-[11px] text-[#99A1AF]">
             {rows.length} / {rawFilings.length} rows
           </span>
         </div>
       </div>
 
       {/* Desktop ledger */}
-      <div className="fs-card hidden overflow-x-auto md:block">
-        <table className="w-full border-collapse text-left text-[12.5px]">
-          <thead>
-            <tr className="border-b border-[var(--fs-border)] bg-[var(--fs-bg)] text-[10.5px] font-semibold tracking-[0.08em] text-[var(--fs-ink-muted)] uppercase">
-              <th
-                className="px-4 py-3"
-                aria-sort={
-                  sortField === 'id'
-                    ? sortDir === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSort('id')}
-                  className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--fs-ink)]"
+      <div className="hidden overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[12.5px]">
+            <thead>
+              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[10.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
+                <th
+                  className="px-4 py-3.5"
+                  aria-sort={
+                    sortField === 'id'
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
                 >
-                  ID
-                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </th>
-              <th
-                className="px-4 py-3"
-                aria-sort={
-                  sortField === 'form'
-                    ? sortDir === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSort('form')}
-                  className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--fs-ink)]"
-                >
-                  Type
-                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </th>
-              <th
-                className="px-4 py-3"
-                aria-sort={
-                  sortField === 'filedDate'
-                    ? sortDir === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSort('filedDate')}
-                  className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--fs-ink)]"
-                >
-                  Filing Date
-                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </th>
-              <th
-                className="px-4 py-3"
-                aria-sort={
-                  sortField === 'financialYear'
-                    ? sortDir === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSort('financialYear')}
-                  className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--fs-ink)]"
-                >
-                  FY
-                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </th>
-              <th className="px-4 py-3">Normalized Values</th>
-              <th className="px-4 py-3">Flags</th>
-              <th className="w-10 px-3 py-3" aria-label="Details" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--fs-border-subtle)]">
-            {rows.map((f) => {
-              const isOpen = expandedRow === f.rowIndex;
-              return (
-                <React.Fragment key={`${f.id}-${f.rowIndex}`}>
-                  <tr
-                    className={`transition-colors ${
-                      f.isDuplicate
-                        ? 'bg-[var(--fs-danger-soft)]/50 text-[var(--fs-ink-muted)]'
-                        : 'hover:bg-[var(--fs-bg)]/60'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('id')}
+                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[#0D0D0E]"
                   >
-                    <td className="px-4 py-3.5 font-mono font-medium text-[var(--fs-ink)]">
-                      {f.id}
-                    </td>
-                    <td className="px-4 py-3.5 font-medium text-[var(--fs-ink-secondary)]">
-                      {f.rawForm}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-[var(--fs-ink-secondary)]">
-                      <div>{f.filedDate ? formatDisplayDate(f.filedDate) : 'Invalid'}</div>
-                      {f.dateFormat === 'DD/MM/YYYY' && (
-                        <div className="font-mono text-[10px] text-[var(--fs-ink-faint)]">
-                          raw: {f.filedRaw}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap font-mono text-[11px] text-[var(--fs-ink-muted)]">
-                      {f.financialYear ? formatFinancialYearDisplay(f.financialYear) : '—'}
-                    </td>
-                    <td className="tabular-nums px-4 py-3.5 text-[var(--fs-ink-secondary)]">
-                      {keyValueSummary(f)}
-                    </td>
-                    <td className="px-4 py-3.5">{renderFlags(f)}</td>
-                    <td className="px-3 py-3.5 text-right">
-                      <button
-                        type="button"
-                        aria-label={`Toggle details for filing ${f.id}`}
-                        aria-expanded={isOpen}
-                        onClick={() => setExpandedRow(isOpen ? null : f.rowIndex)}
-                        className="cursor-pointer rounded-[4px] p-1 text-[var(--fs-ink-muted)] hover:bg-[var(--fs-bg-subtle)] hover:text-[var(--fs-ink)]"
-                      >
-                        {isOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    ID
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-3.5"
+                  aria-sort={
+                    sortField === 'form'
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('form')}
+                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[#0D0D0E]"
+                  >
+                    Type
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-3.5"
+                  aria-sort={
+                    sortField === 'filedDate'
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('filedDate')}
+                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[#0D0D0E]"
+                  >
+                    Filing Date
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-3.5"
+                  aria-sort={
+                    sortField === 'financialYear'
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('financialYear')}
+                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[#0D0D0E]"
+                  >
+                    FY
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="px-4 py-3.5">Normalized Values</th>
+                <th className="px-4 py-3.5">Flags</th>
+                <th className="w-10 px-3 py-3.5" aria-label="Details" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F3F4F6]">
+              {rows.map((f) => {
+                const isOpen = expandedRow === f.rowIndex;
+                return (
+                  <React.Fragment key={`${f.id}-${f.rowIndex}`}>
+                    <tr
+                      className={`transition-colors ${
+                        f.isDuplicate
+                          ? 'bg-[#FEF2F2]/45 text-[#6B7280]'
+                          : 'hover:bg-[#F9FAFB]'
+                      }`}
+                    >
+                      <td className="px-4 py-3.5 font-mono font-medium text-[#0D0D0E]">
+                        {f.id}
+                      </td>
+                      <td className="px-4 py-3.5 font-medium text-[#364153]">
+                        {f.rawForm}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap text-[#364153]">
+                        <div>{f.filedDate ? formatDisplayDate(f.filedDate) : 'Invalid'}</div>
+                        {f.dateFormat === 'DD/MM/YYYY' && (
+                          <div className="font-mono text-[10px] text-[#99A1AF]">
+                            raw: {f.filedRaw}
+                          </div>
                         )}
-                      </button>
-                    </td>
-                  </tr>
-                  {isOpen && (
-                    <tr className="bg-[var(--fs-bg)]/80">
-                      <td colSpan={7} className="px-4 py-3.5 text-[12px] text-[var(--fs-ink-secondary)]">
-                        <div className="grid gap-3 sm:grid-cols-4">
-                          <div>
-                            <span className="text-[10px] font-semibold tracking-wide text-[var(--fs-ink-faint)] uppercase">
-                              Raw date string
-                            </span>
-                            <div className="mt-0.5 font-mono text-[11.5px] text-[var(--fs-ink)]">
-                              {f.filedRaw || '—'} ({f.dateFormat})
-                            </div>
-                          </div>
-                          <div>
-                            <span className="text-[10px] font-semibold tracking-wide text-[var(--fs-ink-faint)] uppercase">
-                              Source unit / note
-                            </span>
-                            <div className="mt-0.5 font-mono text-[11.5px] text-[var(--fs-ink)]">
-                              {f.rawUnit ?? '—'} {f.note ? `· "${f.note}"` : ''}
-                            </div>
-                          </div>
-                          <div>
-                            <span className="text-[10px] font-semibold tracking-wide text-[var(--fs-ink-faint)] uppercase">
-                              Exact INR revenue / profit
-                            </span>
-                            <div className="tabular-nums mt-0.5 font-mono text-[11.5px] text-[var(--fs-ink)]">
-                              {f.form === 'Accounts'
-                                ? `${formatExactInr(f.revenueInr)} / ${formatExactInr(f.profitInr)}`
-                                : '—'}
-                            </div>
-                          </div>
-                          <div>
-                            <span className="text-[10px] font-semibold tracking-wide text-[var(--fs-ink-faint)] uppercase">
-                              Audit linkage
-                            </span>
-                            <div className="mt-0.5 text-[11.5px] text-[var(--fs-ink)]">
-                              {f.isDuplicate
-                                ? `Duplicate of row #${(f.duplicateOfIndex ?? 0) + 1}`
-                                : f.isRevised
-                                  ? `Supersedes ${f.supersedesIds.join(', ')}`
-                                  : f.isSuperseded
-                                    ? `Superseded by ${f.supersededById}`
-                                    : 'Primary record'}
-                            </div>
-                          </div>
-                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap font-mono text-[11px] text-[#6B7280]">
+                        {f.financialYear ? formatFinancialYearDisplay(f.financialYear) : '—'}
+                      </td>
+                      <td className="tabular-nums px-4 py-3.5 text-[#364153]">
+                        {keyValueSummary(f)}
+                      </td>
+                      <td className="px-4 py-3.5">{renderFlags(f)}</td>
+                      <td className="px-3 py-3.5 text-right">
+                        <button
+                          type="button"
+                          aria-label={`Toggle details for filing ${f.id}`}
+                          aria-expanded={isOpen}
+                          onClick={() => setExpandedRow(isOpen ? null : f.rowIndex)}
+                          className="cursor-pointer rounded-[6px] p-1 text-[#99A1AF] hover:bg-[#F3F4F6] hover:text-[#0D0D0E]"
+                        >
+                          {isOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </button>
                       </td>
                     </tr>
-                  )}
-                </React.Fragment>
-              );
-            })}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-[var(--fs-ink-muted)]">
-                  No filings match your search or filter.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                    {isOpen && (
+                      <tr className="bg-[#F9FAFB]">
+                        <td
+                          colSpan={7}
+                          className="px-4 py-3.5 text-[12px] text-[#4A5565]"
+                        >
+                          <div className="grid gap-3 sm:grid-cols-4">
+                            <div>
+                              <span className="text-[10px] font-semibold tracking-wide text-[#99A1AF] uppercase">
+                                Raw date string
+                              </span>
+                              <div className="mt-0.5 font-mono text-[11.5px] text-[#0D0D0E]">
+                                {f.filedRaw || '—'} ({f.dateFormat})
+                              </div>
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-semibold tracking-wide text-[#99A1AF] uppercase">
+                                Source unit / note
+                              </span>
+                              <div className="mt-0.5 font-mono text-[11.5px] text-[#0D0D0E]">
+                                {f.rawUnit ?? '—'} {f.note ? `· "${f.note}"` : ''}
+                              </div>
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-semibold tracking-wide text-[#99A1AF] uppercase">
+                                Exact INR revenue / profit
+                              </span>
+                              <div className="tabular-nums mt-0.5 font-mono text-[11.5px] text-[#0D0D0E]">
+                                {f.form === 'Accounts'
+                                  ? `${formatExactInr(f.revenueInr)} / ${formatExactInr(f.profitInr)}`
+                                  : '—'}
+                              </div>
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-semibold tracking-wide text-[#99A1AF] uppercase">
+                                Audit linkage
+                              </span>
+                              <div className="mt-0.5 text-[11.5px] text-[#0D0D0E]">
+                                {f.isDuplicate
+                                  ? `Duplicate of row #${(f.duplicateOfIndex ?? 0) + 1}`
+                                  : f.isRevised
+                                    ? `Supersedes ${f.supersedesIds.join(', ')}`
+                                    : f.isSuperseded
+                                      ? `Superseded by ${f.supersededById}`
+                                      : 'Primary record'}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10 text-center text-[#6B7280]">
+                    No filings match your search or filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Mobile card list */}
@@ -392,27 +397,27 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
         {rows.map((f) => (
           <article
             key={`m-${f.id}-${f.rowIndex}`}
-            className={`fs-card p-4 ${
-              f.isDuplicate ? 'border-[var(--fs-danger-border)] bg-[var(--fs-danger-soft)]/50' : ''
+            className={`rounded-[16px] border p-4 ${
+              f.isDuplicate
+                ? 'border-[#FECACA] bg-[#FEF2F2]/50'
+                : 'border-[#E5E7EB] bg-white'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="font-mono text-[12.5px] font-semibold text-[var(--fs-ink)]">
+                <span className="font-mono text-[12.5px] font-semibold text-[#0D0D0E]">
                   {f.id}
                 </span>
-                <span className="ml-2 text-[12px] font-medium text-[var(--fs-ink-secondary)]">
+                <span className="ml-2 text-[12px] font-medium text-[#4A5565]">
                   {f.rawForm}
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-[var(--fs-ink-muted)]">
+              <span className="font-mono text-[11px] text-[#99A1AF]">
                 {f.financialYear ? formatFinancialYearDisplay(f.financialYear) : 'No FY'}
               </span>
             </div>
-            <p className="mt-2 text-[12.5px] text-[var(--fs-ink-secondary)]">
-              {keyValueSummary(f)}
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--fs-border-subtle)] pt-2.5 text-[11px] text-[var(--fs-ink-muted)]">
+            <p className="mt-2 text-[12.5px] text-[#364153]">{keyValueSummary(f)}</p>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#6B7280]">
               <span>
                 Filed: {f.filedDate ? formatDisplayDate(f.filedDate) : 'Invalid'}
                 {f.dateFormat === 'DD/MM/YYYY' ? ` (raw: ${f.filedRaw})` : ''}
@@ -422,7 +427,7 @@ export function FilingRegister({ rawFilings, annualSeries }: FilingRegisterProps
           </article>
         ))}
         {rows.length === 0 && (
-          <p className="fs-card p-6 text-center text-[12.5px] text-[var(--fs-ink-muted)]">
+          <p className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 text-center text-[12.5px] text-[#6B7280]">
             No filings match your search or filter.
           </p>
         )}

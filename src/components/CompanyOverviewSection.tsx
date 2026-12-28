@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ChevronRight, AlertTriangle } from 'lucide-react';
 import { formatDisplayDate, formatFinancialYearDisplay } from '../engine/dates';
 import type {
   AnnualFinancialRecord,
@@ -33,236 +33,196 @@ export function CompanyOverviewSection({
     <section
       id="overview"
       aria-labelledby="company-heading"
-      className="pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24"
+      className="seq-hero-canvas border-b border-[#E5E7EB]"
     >
-      <div className="fs-enter grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
-        {/* Left: Editorial headline, narrative & quiet disclosure */}
-        <div className="lg:col-span-7">
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <span className="text-[11px] font-semibold tracking-[0.16em] text-[var(--fs-accent)] uppercase">
-              Company Intelligence
-            </span>
-            <span className="h-3 w-px bg-[var(--fs-border-strong)]" aria-hidden="true" />
-            <span className="text-[12px] text-[var(--fs-ink-muted)]">
-              MCA-Style Filings Dossier
-            </span>
-          </div>
+      {/* Ambient soft blue/lavender glow + rising dotted particles */}
+      <div className="seq-hero-wash" aria-hidden="true" />
+      <div className="seq-hero-dots-left" aria-hidden="true" />
+      <div className="seq-hero-dots-right" aria-hidden="true" />
 
-          <h1
-            id="company-heading"
-            className="font-serif text-[42px] leading-[1.03] font-normal tracking-[-0.02em] text-[var(--fs-ink)] sm:text-[56px] lg:text-[64px]"
+      <div className="fs-enter relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-5 pt-16 pb-14 text-center sm:px-8 sm:pt-24 sm:pb-20">
+        {/* Uppercase sans eyebrow */}
+        <p className="text-[12px] font-medium tracking-[0.1em] text-[#4A5565] uppercase">
+          Company Intelligence · MCA-Style Filings Dossier
+        </p>
+
+        {/* Centered light-weight 64px serif headline */}
+        <h1
+          id="company-heading"
+          className="mt-5 max-w-[20ch] font-serif text-[46px] leading-[1.03] font-light tracking-[-0.02em] text-[#0D0D0E] sm:text-[62px] lg:text-[72px]"
+        >
+          {company.name}
+        </h1>
+
+        {/* Concise centered subheadline */}
+        <p className="mt-6 max-w-[62ch] text-[16px] leading-[1.6] font-light text-[#4A5565] sm:text-[18px]">
+          {narrativeSummary}
+        </p>
+
+        {/* Centered Sequence CTA pair */}
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <a href="#financials" className="seq-btn-primary h-[42px] px-5">
+            Explore financials
+          </a>
+          <a
+            href="#data-quality"
+            className="inline-flex items-center gap-1 px-3 py-2 text-[14px] font-medium text-[#0D0D0E] transition-opacity hover:opacity-70"
           >
-            {company.name}
-          </h1>
-
-          <p className="mt-6 max-w-[60ch] text-[15.5px] leading-[1.7] text-[var(--fs-ink-secondary)] sm:text-[16px]">
-            {narrativeSummary}
-          </p>
-
-          {/* Subtle fictional dataset disclosure */}
-          {company.isFictional && (
-            <p
-              role="note"
-              className="mt-6 flex flex-wrap items-center gap-2 border-l-2 border-[var(--fs-warning-border)] pl-3.5 text-[12.5px] text-[var(--fs-warning)]"
-            >
-              <span>
-                Sample / fictional dataset:{' '}
-                <strong className="font-medium">
-                  “{company.datasetNote ?? 'This company and every figure are made up.'}”
-                </strong>
-              </span>
-              <span className="font-mono text-[11px] text-[var(--fs-ink-faint)]">
-                (careers.filesure.in)
-              </span>
-            </p>
-          )}
-
-          {/* Editorial actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#financials"
-              className="inline-flex items-center gap-2 rounded-[6px] bg-[var(--fs-ink)] px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2A2C2A]"
-            >
-              Explore financials
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href="#data-quality"
-              className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--fs-border-strong)] bg-white px-4 py-2.5 text-[13px] font-medium text-[var(--fs-ink)] transition-colors hover:border-[var(--fs-ink)]"
-            >
-              Review {unresolvedCount} unresolved flags
-            </a>
-          </div>
+            Inspect {unresolvedCount} unresolved flags
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
 
-        {/* Right: Bespoke layered financial & integrity dossier card */}
-        <div className="lg:col-span-5">
-          <div className="fs-card overflow-hidden">
-            {/* Top summary header */}
-            <div className="border-b border-[var(--fs-border-subtle)] px-6 pt-5 pb-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold tracking-[0.12em] text-[var(--fs-ink-muted)] uppercase">
-                  Financial Snapshot
+        {/* Lower hero ambient stage with floating micro-pills + compact snapshot card */}
+        <div className="relative mt-14 w-full max-w-[920px]">
+          {/* Subtle floating pills on desktop (echoing Sequence's ambient agent pills) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-5 left-2 hidden items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11.5px] font-medium text-[#007956] shadow-sm md:inline-flex"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            S1081 deduplicated
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-5 right-2 hidden items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-medium text-[#B91C1C] shadow-sm md:inline-flex"
+          >
+            <AlertTriangle className="h-3.5 w-3.5" />
+            S1239 unit flag · unresolved
+          </div>
+
+          {/* Crisp white floating Financial Snapshot preview card */}
+          <div className="mx-auto max-w-[680px] rounded-[20px] border border-black/[0.08] bg-white/95 p-5 text-left shadow-[0_20px_50px_rgba(15,23,42,0.07),0_2px_8px_rgba(15,23,42,0.03)] backdrop-blur-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F4F6] pb-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#4F39F6]" aria-hidden="true" />
+                <span className="text-[12px] font-medium text-[#0D0D0E]">
+                  Verified Snapshot
                 </span>
-                <span className="font-mono text-[11px] text-[var(--fs-ink-muted)]">
-                  {company.latestFinancialYear
+                <span className="text-[12px] text-[#99A1AF]">
+                  · {company.latestFinancialYear
                     ? formatFinancialYearDisplay(company.latestFinancialYear)
                     : '—'}
                 </span>
               </div>
+              <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-medium text-[#B45309]">
+                Fictional Dataset
+              </span>
+            </div>
 
-              <div className="mt-4 flex items-baseline justify-between gap-4">
-                <div>
-                  <div className="text-[12px] text-[var(--fs-ink-muted)]">
-                    Latest reported revenue
-                  </div>
-                  <div className="tabular-nums mt-0.5 text-[34px] leading-none font-medium tracking-[-0.025em] text-[var(--fs-ink)]">
-                    {formatInrCompact(summary.latestRevenueInr)}
-                  </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-12 sm:items-end">
+              <div className="sm:col-span-5">
+                <div className="text-[11.5px] text-[#6B7280]">FY 2024–25 Revenue</div>
+                <div className="tabular-nums mt-0.5 text-[30px] leading-none font-light tracking-[-0.03em] text-[#0D0D0E]">
+                  {formatInrCompact(summary.latestRevenueInr)}
                 </div>
-                <div className="text-right">
-                  <div className="text-[12px] text-[var(--fs-ink-muted)]">Net profit</div>
-                  <div
-                    className={`tabular-nums mt-0.5 text-[20px] leading-tight font-medium ${
-                      summary.latestProfitInr !== null && summary.latestProfitInr < 0
-                        ? 'text-[var(--fs-danger)]'
-                        : 'text-[var(--fs-accent)]'
-                    }`}
-                  >
-                    {formatInrCompact(summary.latestProfitInr)}
-                  </div>
-                  <div className="tabular-nums text-[11px] text-[var(--fs-ink-muted)]">
+                <div className="mt-2 flex items-center gap-2 text-[12px]">
+                  <span className="font-medium text-[#007956]">
+                    {formatInrCompact(summary.latestProfitInr)} profit
+                  </span>
+                  <span className="text-[#99A1AF]">·</span>
+                  <span className="tabular-nums text-[#4A5565]">
                     {formatPercent(summary.latestProfitMarginPct, 2)} margin
-                  </div>
+                  </span>
                 </div>
               </div>
 
-              {/* Minimal inline trajectory strip */}
-              <div
-                aria-hidden="true"
-                className="mt-5 flex h-14 items-end gap-1.5 border-b border-[var(--fs-border-subtle)] pb-1"
-              >
-                {annualSeries.map((r) => {
-                  if (r.isMissing) {
+              <div className="sm:col-span-7">
+                <div
+                  aria-hidden="true"
+                  className="flex h-14 items-end gap-1.5 border-b border-[#E5E7EB] pb-1"
+                >
+                  {annualSeries.map((r) => {
+                    if (r.isMissing) {
+                      return (
+                        <div
+                          key={r.financialYear}
+                          title={`${formatFinancialYearDisplay(r.financialYear)}: Missing`}
+                          className="flex h-full flex-1 items-end"
+                        >
+                          <div className="h-5 w-full rounded-[3px] border border-dashed border-[#FCD34D] bg-[#FFFBEB]" />
+                        </div>
+                      );
+                    }
+                    const pct = Math.max(
+                      10,
+                      Math.round(((r.revenueInr ?? 0) / maxRevenue) * 100),
+                    );
+                    const color = r.hasSuspectedUnitError
+                      ? 'bg-[#EF4444]'
+                      : r.financialYear === summary.latestYear
+                        ? 'bg-[#4F39F6]'
+                        : 'bg-[#0D0D0E]';
                     return (
                       <div
                         key={r.financialYear}
-                        title={`${formatFinancialYearDisplay(r.financialYear)}: Missing`}
-                        className="flex h-full flex-1 flex-col items-center justify-end"
+                        title={`${formatFinancialYearDisplay(r.financialYear)}: ${formatInrCompact(r.revenueInr)}`}
+                        className="flex h-full flex-1 items-end"
                       >
-                        <div className="h-5 w-full rounded-[2px] border border-dashed border-[var(--fs-warning-border)] bg-[var(--fs-warning-soft)]" />
+                        <div
+                          className={`w-full rounded-t-[3px] ${color}`}
+                          style={{ height: `${pct}%` }}
+                        />
                       </div>
                     );
-                  }
-                  const pct = Math.max(
-                    8,
-                    Math.round(((r.revenueInr ?? 0) / maxRevenue) * 100),
-                  );
-                  const barColor = r.hasSuspectedUnitError
-                    ? 'bg-[var(--fs-danger)]'
-                    : r.isRevised
-                      ? 'bg-[#3C4641]'
-                      : r.financialYear === summary.latestYear
-                        ? 'bg-[var(--fs-accent)]'
-                        : 'bg-[var(--fs-ink)]/80';
-                  return (
-                    <div
-                      key={r.financialYear}
-                      title={`${formatFinancialYearDisplay(r.financialYear)}: ${formatInrCompact(r.revenueInr)}`}
-                      className="flex h-full flex-1 items-end"
-                    >
-                      <div
-                        className={`w-full rounded-t-[2px] transition-all ${barColor}`}
-                        style={{ height: `${pct}%` }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-[var(--fs-ink-faint)]">
-                <span>
-                  {annualSeries[0]
-                    ? `FY${String(annualSeries[0].startYear).slice(-2)}–${String(annualSeries[0].startYear + 1).slice(-2)}`
-                    : ''}
-                </span>
-                <span>Gap = missing FY · Red = unit flag</span>
-                <span>
-                  {annualSeries.length > 0
-                    ? `FY${String(annualSeries[annualSeries.length - 1].startYear).slice(-2)}–${String(annualSeries[annualSeries.length - 1].startYear + 1).slice(-2)}`
-                    : ''}
-                </span>
+                  })}
+                </div>
+                <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-[#99A1AF]">
+                  <span>FY16–17</span>
+                  <span>Gap = missing FY · Red = unit flag</span>
+                  <span>FY24–25</span>
+                </div>
               </div>
             </div>
-
-            {/* Bottom audit integrity bar */}
-            <dl className="grid grid-cols-3 divide-x divide-[var(--fs-border-subtle)] bg-[var(--fs-bg)]/60 px-2 py-3.5 text-center">
-              <div className="px-2">
-                <dt className="text-[10.5px] text-[var(--fs-ink-muted)]">Unique filings</dt>
-                <dd className="tabular-nums mt-0.5 text-[16px] font-semibold text-[var(--fs-ink)]">
-                  {company.totalUniqueFilings}
-                </dd>
-              </div>
-              <div className="px-2">
-                <dt className="text-[10.5px] text-[var(--fs-ink-muted)]">Duplicates cut</dt>
-                <dd className="tabular-nums mt-0.5 text-[16px] font-semibold text-[var(--fs-accent)]">
-                  {company.duplicateCount}
-                </dd>
-              </div>
-              <div className="px-2">
-                <dt className="text-[10.5px] text-[var(--fs-ink-muted)]">Unresolved</dt>
-                <dd className="tabular-nums mt-0.5 inline-flex items-center gap-1 text-[16px] font-semibold text-[var(--fs-danger)]">
-                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                  {unresolvedCount}
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
       </div>
 
-      {/* Clean horizontal corporate metadata ledger */}
-      <dl className="mt-14 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-[var(--fs-border)] py-5 sm:grid-cols-3 lg:grid-cols-5">
-        <div>
-          <dt className="text-[11px] font-medium tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-            Incorporated
-          </dt>
-          <dd className="mt-1 text-[14px] font-medium text-[var(--fs-ink)]">
-            {company.incorporationDate ? formatDisplayDate(company.incorporationDate) : '—'}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[11px] font-medium tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-            Starting Capital
-          </dt>
-          <dd className="tabular-nums mt-1 text-[14px] font-medium text-[var(--fs-ink)]">
-            {formatInrCompact(company.initialCapitalInr)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[11px] font-medium tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-            Founding Directors
-          </dt>
-          <dd className="mt-1 text-[13.5px] font-medium text-[var(--fs-ink)]">
-            {company.initialDirectors.length > 0 ? company.initialDirectors.join(', ') : '—'}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[11px] font-medium tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-            Current Board
-          </dt>
-          <dd className="mt-1 text-[13.5px] font-medium text-[var(--fs-ink)]">
-            {company.currentDirectors.length > 0 ? company.currentDirectors.join(', ') : '—'}
-          </dd>
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <dt className="text-[11px] font-medium tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
-            Reporting Span
-          </dt>
-          <dd className="mt-1 text-[13.5px] font-medium text-[var(--fs-ink)]">
-            {company.reportingRange ?? '—'}
-          </dd>
-        </div>
-      </dl>
+      {/* Bottom full-width corporate metadata strip (echoing Sequence's logo marquee bar) */}
+      <div className="relative z-10 border-t border-[#E5E7EB] bg-white/90 backdrop-blur-sm">
+        <dl className="mx-auto grid max-w-[1200px] grid-cols-2 divide-x divide-[#F3F4F6] px-4 py-5 text-center sm:grid-cols-3 lg:grid-cols-5">
+          <div className="px-3 py-1">
+            <dt className="text-[10.5px] font-medium tracking-[0.08em] text-[#99A1AF] uppercase">
+              Incorporated
+            </dt>
+            <dd className="mt-1 text-[13.5px] font-medium text-[#0D0D0E]">
+              {company.incorporationDate ? formatDisplayDate(company.incorporationDate) : '—'}
+            </dd>
+          </div>
+          <div className="px-3 py-1">
+            <dt className="text-[10.5px] font-medium tracking-[0.08em] text-[#99A1AF] uppercase">
+              Starting Capital
+            </dt>
+            <dd className="tabular-nums mt-1 text-[13.5px] font-medium text-[#0D0D0E]">
+              {formatInrCompact(company.initialCapitalInr)}
+            </dd>
+          </div>
+          <div className="px-3 py-1">
+            <dt className="text-[10.5px] font-medium tracking-[0.08em] text-[#99A1AF] uppercase">
+              Founding Directors
+            </dt>
+            <dd className="mt-1 text-[13px] font-medium text-[#0D0D0E]">
+              {company.initialDirectors.length > 0 ? company.initialDirectors.join(', ') : '—'}
+            </dd>
+          </div>
+          <div className="px-3 py-1">
+            <dt className="text-[10.5px] font-medium tracking-[0.08em] text-[#99A1AF] uppercase">
+              Current Board
+            </dt>
+            <dd className="mt-1 text-[13px] font-medium text-[#0D0D0E]">
+              {company.currentDirectors.length > 0 ? company.currentDirectors.join(', ') : '—'}
+            </dd>
+          </div>
+          <div className="col-span-2 px-3 py-1 sm:col-span-1">
+            <dt className="text-[10.5px] font-medium tracking-[0.08em] text-[#99A1AF] uppercase">
+              Reporting Span
+            </dt>
+            <dd className="mt-1 text-[13px] font-medium text-[#0D0D0E]">
+              {company.reportingRange ?? '—'}
+            </dd>
+          </div>
+        </dl>
+      </div>
     </section>
   );
 }
