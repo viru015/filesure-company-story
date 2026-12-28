@@ -1,4 +1,4 @@
-# Architecture & Data Methodology
+# Architecture, Design System & Data Methodology
 
 ## Layered Pipeline
 
@@ -24,12 +24,34 @@ src/engine/anomalies.ts    (Deterministic anomaly registry with severity, catego
 src/engine/narrative.ts    (Fact-grounded summary paragraph & chronological timeline builder)
         │
         ▼
-src/components/*           (Editorial React UI, Recharts visualization, accessible register)
+src/components/*           (Sequence-inspired editorial UI, Recharts, accessible ledger)
 ```
+
+## Design System (Editorial Corporate Modernism)
+
+Defined in `src/index.css` using CSS custom properties for reuse and consistency:
+
+- **Palette:** Warm ivory canvas (`#FAF9F6`), recessed subtle surface (`#F3F2ED`), pure white layered cards (`#FFFFFF`), deep charcoal ink (`#181918`), muted slate body (`#4A4D49` / `#6C706A`), restrained teal-green financial accent (`#0D6E59`), restrained amber warnings (`#9A5B13`), and restrained crimson critical indicators (`#A32626`).
+- **Typography:** `Instrument Serif` (editorial display headings), `Inter` (clean UI & body prose), and `JetBrains Mono` with `tabular-nums` (filing IDs, dates, exact INR amounts).
+- **Elevation & Borders:** Depth via layering and crisp 1px borders (`#E6E4DC` / `#D3D0C5`) rather than heavy drop shadows.
+- **Motion:** Subtle `fs-enter` fade-up, hover transitions, smooth anchor scroll, and full `@media (prefers-reduced-motion: reduce)` support. Zero heavy animation dependencies.
+
+## Reusable UI Components
+
+- `Header.tsx` — Minimal sticky navigation with scroll-aware active section indicator (`IntersectionObserver`), original FileSure geometric mark, and collapsible mobile navigation drawer.
+- `SectionHeading.tsx` — Consistent eyebrow, serif display title, supporting description, and optional right-aligned action/tab slot.
+- `Badge.tsx` — Restrained rectangular status badges (`neutral`, `green`, `amber`, `red`, `charcoal`).
+- `CompanyOverviewSection.tsx` — Asymmetric editorial hero paired with a bespoke financial snapshot card, inline trajectory strip, and horizontal corporate metadata ledger.
+- `FinancialHighlights.tsx` — Hairline-divided 4-column performance strip disclosing the FY 2023–24 unit flag and 2-year reference growth comparison.
+- `FinancialChart.tsx` — Interactive Recharts visualization with `Revenue & Profit` / `Profit / Loss Focus` toggle, interactive **Inspect Financial Year** strip, contextual audit callouts, and accessible data-table toggle.
+- `CompanyTimeline.tsx` — Two-column editorial chronology separating filing date from financial year with underline filter tabs.
+- `DataQualitySection.tsx` — Four-tier audit registry (**Critical Unresolved**, **High Unresolved**, **Resolved**, **Informational**) with expandable explanations detailing *What was detected*, *Why it matters*, *Engine handling & status*, and *What can & cannot be concluded*.
+- `FilingRegister.tsx` — Searchable, filterable, sortable source ledger with expandable raw-field detail rows on desktop and stacked card layout on mobile.
+- `MethodologySection.tsx` — Numbered editorial grid (`01`–`06`) summarizing normalization, calculations, deduplication, revisions, missing years, and limitations.
 
 ## Key Engineering Decisions
 
-1. **Zero Silent Data Correction:** When `S1239` (FY 2023–24) reported `8.91` lakhs between `₹6.38 Cr` (FY 2022–23) and `₹11.25 Cr` (FY 2024–25) with an identical ~8.6% profit margin, we deliberately refused to silently convert it to crores. The source data is preserved as filed, flagged as a critical unresolved issue, and paired with a transparent 2-year reference growth comparison (FY 2022–23 → FY 2024–25: `+76.3%`).
-2. **Duplicate Detection by ID + Normalized Content:** Comparing raw strings would have failed to detect the `S1081` duplicate because one copy used `29/10/2019` and the other used `2019-10-29`. Fingerprinting normalized ISO dates and INR amounts resolves this deterministically while keeping conflicting same-ID records unmerged.
-3. **Explicit Missing Periods:** Absent financial years (`2020-21`) are materialized as `isMissing: true` entries with `null` values so charts render blank gaps instead of misleading zero bars, and subsequent growth notes explicitly disclose the skipped year.
-4. **Mobile-First Table Strategy:** The Filing Register renders a sortable table on `md+` screens and a dedicated stacked card list on mobile (`< md`), eliminating cramped horizontal scrolling at 360px and 390px viewports.
+1. **Zero Silent Data Correction:** `S1239` (FY 2023–24) is preserved strictly **as filed** (`8.91` lakhs = `₹8,91,000`), flagged as a critical unresolved issue, and paired with a transparent 2-year reference growth comparison (FY 2022–23 → FY 2024–25: `+76.3%`).
+2. **Duplicate Detection by ID + Normalized Content:** Fingerprinting normalized ISO dates and INR amounts catches `S1081` despite `29/10/2019` vs `2019-10-29`, counting it once while preserving both raw rows.
+3. **Explicit Missing Periods:** Absent financial years (`2020-21`) are materialized as `isMissing: true` entries with `null` values so charts never imply zero.
+4. **Responsive Integrity:** Tested for zero horizontal overflow from `360px` small mobile through `1440px` desktop, with deliberate stacked card views on mobile (`< md`).

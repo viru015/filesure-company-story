@@ -1,59 +1,131 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronUp, Info, ShieldAlert } from 'lucide-react';
-import type { AnomalyRecord, AnomalySeverity } from '../engine/types';
+import { formatFinancialYearDisplay } from '../engine/dates';
+import type { AnomalyRecord } from '../engine/types';
 import { Badge } from './Badge';
+import { SectionHeading } from './SectionHeading';
 
 interface DataQualitySectionProps {
   anomalies: AnomalyRecord[];
 }
 
-type ClassificationFilter = 'all' | 'data-error' | 'data-quality' | 'business-event';
+type TierFilter = 'all' | 'critical-unresolved' | 'high-unresolved' | 'resolved' | 'info';
 
-function severityTone(severity: AnomalySeverity): 'red' | 'amber' | 'navy' | 'neutral' {
-  switch (severity) {
-    case 'critical':
-      return 'red';
-    case 'high':
-      return 'red';
-    case 'medium':
-      return 'amber';
+function getTier(a: AnomalyRecord): Exclude<TierFilter, 'all'> {
+  if (a.status === 'unresolved' && a.severity === 'critical') return 'critical-unresolved';
+  if (a.status === 'unresolved') return 'high-unresolved';
+  if (a.status === 'resolved') return 'resolved';
+  return 'info';
+}
+
+function tierLabel(tier: Exclude<TierFilter, 'all'>): string {
+  switch (tier) {
+    case 'critical-unresolved':
+      return 'Critical Unresolved';
+    case 'high-unresolved':
+      return 'High Unresolved';
+    case 'resolved':
+      return 'Resolved';
     case 'info':
-      return 'navy';
+      return 'Informational';
   }
 }
 
-function statusBadge(status: AnomalyRecord['status']) {
-  switch (status) {
+function tierAccentBorder(tier: Exclude<TierFilter, 'all'>): string {
+  switch (tier) {
+    case 'critical-unresolved':
+      return 'border-l-[var(--fs-danger)]';
+    case 'high-unresolved':
+      return 'border-l-[var(--fs-warning)]';
     case 'resolved':
-      return (
-        <Badge tone="green">
-          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-          Resolved
-        </Badge>
-      );
-    case 'unresolved':
-      return (
-        <Badge tone="red">
-          <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-          Unresolved
-        </Badge>
-      );
-    case 'noted':
-      return (
-        <Badge tone="navy">
-          <Info className="h-3 w-3" aria-hidden="true" />
-          Noted Event
-        </Badge>
-      );
+      return 'border-l-[var(--fs-accent)]';
+    case 'info':
+      return 'border-l-[var(--fs-border-strong)]';
   }
+}
+
+function statusBadge(a: AnomalyRecord) {
+  const tier = getTier(a);
+  if (tier === 'critical-unresolved') {
+    return (
+      <Badge tone="red">
+        <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+        Critical Unresolved
+      </Badge>
+    );
+  }
+  if (tier === 'high-unresolved') {
+    return (
+      <Badge tone="amber">
+        <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+        High Unresolved
+      </Badge>
+    );
+  }
+  if (tier === 'resolved') {
+    return (
+      <Badge tone="green">
+        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+        Resolved
+      </Badge>
+    );
+  }
+  return (
+    <Badge tone="neutral">
+      <Info className="h-3 w-3" aria-hidden="true" />
+      Observation
+    </Badge>
+  );
+}
+
+function conclusionsCopy(a: AnomalyRecord): { canConclude: string; cannotConclude: string } {
+  if (a.classification === 'data-error' && a.status === 'unresolved') {
+    return {
+      canConclude:
+        'A material inconsistency exists inside the supplied filings extract and has been preserved without silent editing.',
+      cannotConclude:
+        'Intent, negligence, or exact corrected figures cannot be established without inspecting original signed filings or charge records.',
+    };
+  }
+  if (a.classification === 'data-error' && a.status === 'resolved') {
+    return {
+      canConclude:
+        'The duplicate entry matches in ID and normalized financial values and has been deduplicated deterministically.',
+      cannotConclude:
+        'Whether the duplicate arose from a portal re-submission or an extract assembly issue is not recorded.',
+    };
+  }
+  if (a.category === 'Missing Period') {
+    return {
+      canConclude:
+        'No Accounts or Annual return record is present for this financial year in the supplied dataset.',
+      cannotConclude:
+        'Whether the company failed to file statutorily or the filing was omitted from the extract cannot be confirmed here.',
+    };
+  }
+  if (a.classification === 'business-event') {
+    return {
+      canConclude:
+        'The movement is accurately calculated from normalized reported filings and reflects real variance worth reviewing.',
+      cannotConclude:
+        'Unusual financial swings or net losses alone do not indicate accounting error, fraud, or misconduct.',
+    };
+  }
+  return {
+    canConclude:
+      'Data formatting and revisions were handled transparently with all source entries kept intact for audit.',
+    cannotConclude:
+      'Underlying commercial reasons for the revision or missing annual returns cannot be inferred from this extract alone.',
+  };
 }
 
 export function DataQualitySection({ anomalies }: DataQualitySectionProps) {
-  const [filter, setFilter] = useState<ClassificationFilter>('all');
+  const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
-    // Expand critical unresolved anomalies by default for immediate clarity
     return new Set(
-      anomalies.filter((a) => a.severity === 'critical').map((a) => a.id),
+      anomalies
+        .filter((a) => getTier(a) === 'critical-unresolved')
+        .map((a) => a.id),
     );
   });
 
@@ -66,176 +138,173 @@ export function DataQualitySection({ anomalies }: DataQualitySectionProps) {
     });
   };
 
-  const resolvedCount = anomalies.filter((a) => a.status === 'resolved').length;
-  const unresolvedCount = anomalies.filter((a) => a.status === 'unresolved').length;
-  const notedCount = anomalies.filter((a) => a.status === 'noted').length;
-
-  const byCategory = anomalies.reduce<Record<string, number>>((acc, a) => {
-    acc[a.category] = (acc[a.category] ?? 0) + 1;
-    return acc;
-  }, {});
+  const counts = {
+    'critical-unresolved': anomalies.filter((a) => getTier(a) === 'critical-unresolved').length,
+    'high-unresolved': anomalies.filter((a) => getTier(a) === 'high-unresolved').length,
+    resolved: anomalies.filter((a) => getTier(a) === 'resolved').length,
+    info: anomalies.filter((a) => getTier(a) === 'info').length,
+  };
 
   const visible = anomalies.filter((a) =>
-    filter === 'all' ? true : a.classification === filter,
+    tierFilter === 'all' ? true : getTier(a) === tierFilter,
   );
 
   return (
     <section
       id="data-quality"
       aria-labelledby="data-quality-heading"
-      className="border-t border-[#E3E0D8] py-10"
+      className="fs-section-rule py-16 sm:py-24"
     >
-      <div className="mb-6">
-        <p className="text-[11px] font-semibold tracking-[0.1em] text-[#9B2323] uppercase">
-          Audit &amp; Anomaly Registry
-        </p>
-        <h2
-          id="data-quality-heading"
-          className="mt-1 font-serif text-[32px] leading-tight text-[#0F1E33]"
-        >
-          Hidden Problems &amp; Data Quality
-        </h2>
-        <p className="mt-1.5 max-w-3xl text-[13.5px] leading-relaxed text-[#5A6577]">
-          Every filing was audited deterministically. Actual data errors are kept strictly distinct from unusual but potentially legitimate business events (such as early startup losses or high percentage growth off a small base).
-        </p>
-      </div>
+      <SectionHeading
+        id="data-quality-heading"
+        eyebrow="Data Quality & Audit Registry"
+        title="What Stands Out — and What Remains Unresolved"
+        description="Every filing was audited deterministically. Actual data errors are kept strictly distinct from resolved formatting issues and potentially legitimate business events."
+        accent="danger"
+      />
 
-      {/* Summary counts */}
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <div className="editorial-card rounded-sm border-l-4 border-l-[#9B2323] p-4">
-          <div className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-            Unresolved Issues
-          </div>
-          <div className="tabular-nums mt-1 text-2xl font-semibold text-[#9B2323]">
-            {unresolvedCount}
-          </div>
-          <p className="mt-1 text-[11.5px] text-[#5A6577]">
-            Require source documents or MCA verification
-          </p>
-        </div>
-
-        <div className="editorial-card rounded-sm border-l-4 border-l-[#165B40] p-4">
-          <div className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-            Resolved in Engine
-          </div>
-          <div className="tabular-nums mt-1 text-2xl font-semibold text-[#165B40]">
-            {resolvedCount}
-          </div>
-          <p className="mt-1 text-[11.5px] text-[#5A6577]">
-            Handled deterministically with audit trail preserved
-          </p>
-        </div>
-
-        <div className="editorial-card rounded-sm border-l-4 border-l-[#0F1E33] p-4">
-          <div className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-            Business Events Noted
-          </div>
-          <div className="tabular-nums mt-1 text-2xl font-semibold text-[#0F1E33]">
-            {notedCount}
-          </div>
-          <p className="mt-1 text-[11.5px] text-[#5A6577]">
-            Losses or large swings — not labeled misconduct
-          </p>
-        </div>
-      </div>
-
-      {/* Category breakdown strip */}
-      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#475365]">
-        <span className="font-medium text-[#0F1E33]">By category:</span>
-        {Object.entries(byCategory).map(([cat, count]) => (
-          <span
-            key={cat}
-            className="rounded-sm border border-[#E3E0D8] bg-white px-2 py-0.5 text-[11.5px]"
+      {/* Restrained 4-tier summary strip */}
+      <div className="fs-card mb-7 grid divide-y divide-[var(--fs-border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+        {(
+          [
+            {
+              key: 'critical-unresolved' as const,
+              label: 'Critical Unresolved',
+              desc: 'Verify before relying on record',
+              color: 'text-[var(--fs-danger)]',
+            },
+            {
+              key: 'high-unresolved' as const,
+              label: 'High Unresolved',
+              desc: 'Missing statutory period gap',
+              color: 'text-[var(--fs-warning)]',
+            },
+            {
+              key: 'resolved' as const,
+              label: 'Resolved in Engine',
+              desc: 'Handled with audit trail intact',
+              color: 'text-[var(--fs-accent)]',
+            },
+            {
+              key: 'info' as const,
+              label: 'Informational',
+              desc: 'Business events & coverage notes',
+              color: 'text-[var(--fs-ink)]',
+            },
+          ] as const
+        ).map((item, idx) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() =>
+              setTierFilter((prev) => (prev === item.key ? 'all' : item.key))
+            }
+            className={`cursor-pointer p-5 text-left transition-colors hover:bg-[var(--fs-bg)] ${
+              idx < 3 ? 'lg:border-r lg:border-[var(--fs-border-subtle)]' : ''
+            } ${idx % 2 === 0 ? 'sm:border-r sm:border-[var(--fs-border-subtle)]' : ''} ${
+              idx < 2 ? 'sm:border-b sm:border-[var(--fs-border-subtle)] lg:border-b-0' : ''
+            } ${tierFilter === item.key ? 'bg-[var(--fs-bg)]' : ''}`}
           >
-            {cat} <strong className="tabular-nums ml-1 text-[#0F1E33]">{count}</strong>
-          </span>
+            <div className="text-[11px] font-semibold tracking-[0.06em] text-[var(--fs-ink-muted)] uppercase">
+              {item.label}
+            </div>
+            <div className={`tabular-nums mt-2 text-[28px] leading-none font-medium ${item.color}`}>
+              {counts[item.key]}
+            </div>
+            <p className="mt-1.5 text-[11.5px] text-[var(--fs-ink-muted)]">{item.desc}</p>
+          </button>
         ))}
       </div>
 
-      {/* Filter buttons */}
+      {/* Filter underline tabs */}
       <div
         role="tablist"
         aria-label="Filter anomaly registry"
-        className="mb-4 flex flex-wrap gap-1.5"
+        className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--fs-border)]"
       >
         {(
           [
             { key: 'all', label: `All (${anomalies.length})` },
             {
-              key: 'data-error',
-              label: `Data Errors (${anomalies.filter((a) => a.classification === 'data-error').length})`,
+              key: 'critical-unresolved',
+              label: `${tierLabel('critical-unresolved')} (${counts['critical-unresolved']})`,
             },
             {
-              key: 'data-quality',
-              label: `Data Quality (${anomalies.filter((a) => a.classification === 'data-quality').length})`,
+              key: 'high-unresolved',
+              label: `${tierLabel('high-unresolved')} (${counts['high-unresolved']})`,
             },
             {
-              key: 'business-event',
-              label: `Business Events (${anomalies.filter((a) => a.classification === 'business-event').length})`,
+              key: 'resolved',
+              label: `${tierLabel('resolved')} (${counts.resolved})`,
             },
-          ] as Array<{ key: ClassificationFilter; label: string }>
-        ).map((item) => {
-          const active = filter === item.key;
+            {
+              key: 'info',
+              label: `${tierLabel('info')} (${counts.info})`,
+            },
+          ] as Array<{ key: TierFilter; label: string }>
+        ).map((tab) => {
+          const active = tierFilter === tab.key;
           return (
             <button
-              key={item.key}
+              key={tab.key}
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setFilter(item.key)}
-              className={`cursor-pointer rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors ${
+              onClick={() => setTierFilter(tab.key)}
+              className={`-mb-px cursor-pointer border-b-[1.5px] pb-2.5 text-[12.5px] whitespace-nowrap transition-colors ${
                 active
-                  ? 'border-[#0F1E33] bg-[#0F1E33] text-white'
-                  : 'border-[#DCD8CE] bg-white text-[#475365] hover:text-[#0F1E33]'
+                  ? 'border-[var(--fs-ink)] font-medium text-[var(--fs-ink)]'
+                  : 'border-transparent text-[var(--fs-ink-muted)] hover:text-[var(--fs-ink)]'
               }`}
             >
-              {item.label}
+              {tab.label}
             </button>
           );
         })}
       </div>
 
-      {/* Expandable anomaly cards */}
-      <div className="space-y-2.5">
+      {/* Accordion list */}
+      <div className="space-y-3">
         {visible.map((a) => {
           const expanded = expandedIds.has(a.id);
+          const tier = getTier(a);
+          const conclusion = conclusionsCopy(a);
+
           return (
             <article
               key={a.id}
-              className={`rounded-sm border transition-colors ${
-                a.severity === 'critical'
-                  ? 'border-[#E8B8B8] bg-[#FFFDFD]'
-                  : 'editorial-card'
-              }`}
+              className={`fs-card overflow-hidden border-l-[3px] ${tierAccentBorder(tier)}`}
             >
               <button
                 type="button"
                 onClick={() => toggle(a.id)}
                 aria-expanded={expanded}
-                className="flex w-full cursor-pointer items-start justify-between gap-3 p-4 text-left"
+                className="flex w-full cursor-pointer items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--fs-surface-hover)]"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[10.5px] font-medium text-[#5A6577]">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10.5px] text-[var(--fs-ink-faint)]">
                       {a.id}
                     </span>
-                    <Badge tone={severityTone(a.severity)}>
-                      {a.severity.toUpperCase()}
-                    </Badge>
+                    {statusBadge(a)}
                     <Badge tone="neutral">{a.category}</Badge>
-                    {statusBadge(a.status)}
+                    {a.affectedFinancialYears.length > 0 && (
+                      <span className="font-mono text-[10.5px] text-[var(--fs-ink-muted)]">
+                        {a.affectedFinancialYears.map(formatFinancialYearDisplay).join(', ')}
+                      </span>
+                    )}
                   </div>
-                  <h3 className="text-[14.5px] font-semibold text-[#0F1E33]">
+                  <h3 className="text-[15px] font-medium text-[var(--fs-ink)]">
                     {a.title}
                   </h3>
                   {a.affectedFilingIds.length > 0 && (
-                    <p className="mt-1 font-mono text-[11px] text-[#5A6577]">
-                      Affected filings: {a.affectedFilingIds.join(', ')}
+                    <p className="mt-1 font-mono text-[11px] text-[var(--fs-ink-faint)]">
+                      Ref: {a.affectedFilingIds.join(', ')}
                     </p>
                   )}
                 </div>
 
-                <span className="mt-1 shrink-0 text-[#5A6577]">
+                <span className="mt-1 shrink-0 text-[var(--fs-ink-muted)]">
                   {expanded ? (
                     <ChevronUp className="h-4 w-4" aria-hidden="true" />
                   ) : (
@@ -245,30 +314,42 @@ export function DataQualitySection({ anomalies }: DataQualitySectionProps) {
               </button>
 
               {expanded && (
-                <div className="grid gap-4 border-t border-[#ECE9E2] bg-[#FAF9F6] px-4 py-4 text-[13px] leading-relaxed text-[#334155] sm:grid-cols-2">
-                  <div>
-                    <h4 className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-                      What was observed
-                    </h4>
-                    <p className="mt-1">{a.observed}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-                      Why it matters
-                    </h4>
-                    <p className="mt-1">{a.whyItMatters}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-                      What this app did
-                    </h4>
-                    <p className="mt-1">{a.actionTaken}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] font-semibold tracking-wide text-[#5A6577] uppercase">
-                      Status
-                    </h4>
-                    <p className="mt-1 font-medium text-[#0F1E33]">{a.resolutionNote}</p>
+                <div className="border-t border-[var(--fs-border-subtle)] bg-[var(--fs-bg)]/65 px-5 py-5 text-[13px] leading-[1.62] text-[var(--fs-ink-secondary)]">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
+                        What was detected
+                      </h4>
+                      <p className="mt-1.5">{a.observed}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
+                        Why it matters
+                      </h4>
+                      <p className="mt-1.5">{a.whyItMatters}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
+                        Engine handling &amp; status
+                      </h4>
+                      <p className="mt-1.5">{a.actionTaken}</p>
+                      <p className="mt-1.5 font-medium text-[var(--fs-ink)]">
+                        {a.resolutionNote}
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="text-[10.5px] font-semibold tracking-[0.1em] text-[var(--fs-ink-muted)] uppercase">
+                        What can &amp; cannot be concluded
+                      </h4>
+                      <p className="mt-1.5">
+                        <strong className="font-medium text-[var(--fs-ink)]">Can conclude:</strong>{' '}
+                        {conclusion.canConclude}
+                      </p>
+                      <p className="mt-1.5">
+                        <strong className="font-medium text-[var(--fs-ink)]">Cannot conclude:</strong>{' '}
+                        {conclusion.cannotConclude}
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
