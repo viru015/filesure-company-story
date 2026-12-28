@@ -72,7 +72,10 @@ export default function App({ dataset = rawDataset }: AppProps) {
               anomalies={result.anomalies}
             />
 
-            <FinancialHighlights summary={result.summary} />
+            <FinancialHighlights
+              summary={result.summary}
+              annualSeries={result.annualSeries}
+            />
 
             <FinancialChart annualSeries={result.annualSeries} />
 

@@ -28,6 +28,18 @@ export function CompanyOverviewSection({
     ...annualSeries.map((r) => (r.isMissing ? 0 : r.revenueInr ?? 0)),
     1,
   );
+  const dedupAnomaly = anomalies.find(
+    (a) => a.category === 'Data Integrity' && a.status === 'resolved' && a.affectedFilingIds.length > 0,
+  );
+  const unitAnomaly = anomalies.find(
+    (a) => a.severity === 'critical' && a.category === 'Unit & Scale' && a.affectedFilingIds.length > 0,
+  );
+  const firstFyShort = annualSeries[0]
+    ? `FY${String(annualSeries[0].startYear).slice(-2)}–${String(annualSeries[0].startYear + 1).slice(-2)}`
+    : '';
+  const lastFyShort = annualSeries.length > 0
+    ? `FY${String(annualSeries[annualSeries.length - 1].startYear).slice(-2)}–${String(annualSeries[annualSeries.length - 1].startYear + 1).slice(-2)}`
+    : '';
 
   return (
     <section
@@ -75,21 +87,25 @@ export function CompanyOverviewSection({
 
         {/* Lower hero ambient stage with floating micro-pills + compact snapshot card */}
         <div className="relative mt-14 w-full max-w-[920px]">
-          {/* Subtle floating pills on desktop (echoing Sequence's ambient agent pills) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-5 left-2 hidden items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11.5px] font-medium text-[#007956] shadow-sm md:inline-flex"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            S1081 deduplicated
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-5 right-2 hidden items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-medium text-[#B91C1C] shadow-sm md:inline-flex"
-          >
-            <AlertTriangle className="h-3.5 w-3.5" />
-            S1239 unit flag · unresolved
-          </div>
+          {/* Subtle floating pills derived from actual anomalies */}
+          {dedupAnomaly && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-5 left-2 hidden items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11.5px] font-medium text-[#007956] shadow-sm md:inline-flex"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {dedupAnomaly.affectedFilingIds[0]} deduplicated
+            </div>
+          )}
+          {unitAnomaly && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-5 right-2 hidden items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11.5px] font-medium text-[#B91C1C] shadow-sm md:inline-flex"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              {unitAnomaly.affectedFilingIds[0]} unit flag · unresolved
+            </div>
+          )}
 
           {/* Crisp white floating Financial Snapshot preview card */}
           <div className="mx-auto max-w-[680px] rounded-[20px] border border-black/[0.08] bg-white/95 p-5 text-left shadow-[0_20px_50px_rgba(15,23,42,0.07),0_2px_8px_rgba(15,23,42,0.03)] backdrop-blur-sm sm:p-6">
@@ -112,7 +128,11 @@ export function CompanyOverviewSection({
 
             <div className="mt-4 grid gap-4 sm:grid-cols-12 sm:items-end">
               <div className="sm:col-span-5">
-                <div className="text-[11.5px] text-[#6B7280]">FY 2024–25 Revenue</div>
+                <div className="text-[11.5px] text-[#6B7280]">
+                  {summary.latestYear
+                    ? `${formatFinancialYearDisplay(summary.latestYear)} Revenue`
+                    : 'Latest Revenue'}
+                </div>
                 <div className="tabular-nums mt-0.5 text-[30px] leading-none font-light tracking-[-0.03em] text-[#0D0D0E]">
                   {formatInrCompact(summary.latestRevenueInr)}
                 </div>
@@ -168,9 +188,9 @@ export function CompanyOverviewSection({
                   })}
                 </div>
                 <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-[#99A1AF]">
-                  <span>FY16–17</span>
+                  <span>{firstFyShort}</span>
                   <span>Gap = missing FY · Red = unit flag</span>
-                  <span>FY24–25</span>
+                  <span>{lastFyShort}</span>
                 </div>
               </div>
             </div>
