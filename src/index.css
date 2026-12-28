@@ -2,70 +2,154 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
-  --color-navy-950: #091321;
-  --color-navy-900: #0F1E33;
-  --color-navy-800: #182D4A;
-  --color-navy-700: #254166;
-  --color-navy-100: #E6ECF4;
-  --color-navy-50: #F2F5FA;
+:root {
+  /* Palette — Warm Ivory, Deep Charcoal, Restrained Teal-Green Accent */
+  --fs-bg: #faf9f6;
+  --fs-bg-subtle: #f3f2ed;
+  --fs-surface: #ffffff;
+  --fs-surface-hover: #fdfdfb;
 
-  --color-paper: #F7F6F2;
-  --color-surface: #FFFFFF;
-  --color-border-subtle: #E3E0D8;
-  --color-border-strong: #C9C4B8;
+  --fs-ink: #181918;
+  --fs-ink-secondary: #4a4d49;
+  --fs-ink-muted: #6c706a;
+  --fs-ink-faint: #8e918b;
 
-  --color-forest-700: #165B40;
-  --color-forest-600: #1E7452;
-  --color-forest-100: #E4F2EB;
-  --color-forest-50: #F1F8F4;
+  --fs-border: #e6e4dc;
+  --fs-border-strong: #d3d0c5;
+  --fs-border-subtle: #eeece5;
 
-  --color-amber-700: #92540A;
-  --color-amber-100: #FDF1DF;
-  --color-crimson-700: #9B2323;
-  --color-crimson-100: #FCEAEA;
+  --fs-accent: #0d6e59;
+  --fs-accent-hover: #0a5847;
+  --fs-accent-soft: #ebf5f2;
+  --fs-accent-border: #bfe0d7;
+
+  --fs-warning: #9a5b13;
+  --fs-warning-soft: #fdf5e8;
+  --fs-warning-border: #eed2a4;
+
+  --fs-danger: #a32626;
+  --fs-danger-soft: #fcf0f0;
+  --fs-danger-border: #efc4c4;
+
+  /* Elevation */
+  --fs-shadow-xs: 0 1px 2px rgba(24, 25, 24, 0.03);
+  --fs-shadow-sm: 0 2px 8px rgba(24, 25, 24, 0.04), 0 1px 2px rgba(24, 25, 24, 0.02);
+  --fs-shadow-md: 0 12px 32px rgba(24, 25, 24, 0.06), 0 2px 6px rgba(24, 25, 24, 0.03);
+
+  /* Radii */
+  --fs-radius-sm: 6px;
+  --fs-radius-md: 10px;
+  --fs-radius-lg: 14px;
+
+  /* Layout */
+  --fs-max-w: 1200px;
+
+  /* Motion */
+  --fs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fs-duration-fast: 160ms;
+  --fs-duration-base: 260ms;
+  --fs-duration-slow: 480ms;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
-    color: var(--color-navy-900);
+    background-color: var(--fs-bg);
+    color: var(--fs-ink);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: hidden;
     min-height: 100vh;
+    background-color: var(--fs-bg);
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--fs-accent);
+    outline-offset: 2px;
+  }
 }
 
-/* Subtle editorial card rule */
-.editorial-card {
-  background-color: #ffffff;
-  border: 1px solid #e3e0d8;
-  box-shadow: 0 1px 2px rgba(15, 30, 51, 0.03);
+/* Layered card surface */
+.fs-card {
+  background-color: var(--fs-surface);
+  border: 1px solid var(--fs-border);
+  border-radius: var(--fs-radius-md);
+  box-shadow: var(--fs-shadow-xs);
+  transition:
+    border-color var(--fs-duration-fast) var(--fs-ease),
+    box-shadow var(--fs-duration-fast) var(--fs-ease);
 }
 
-/* Skip link for keyboard accessibility */
+.fs-card-interactive:hover {
+  border-color: var(--fs-border-strong);
+  box-shadow: var(--fs-shadow-sm);
+}
+
+/* Editorial hairline section divider */
+.fs-section-rule {
+  border-top: 1px solid var(--fs-border);
+}
+
+/* Subtle entrance transition */
+@keyframes fsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fs-enter {
+  animation: fsFadeUp var(--fs-duration-slow) var(--fs-ease) both;
+}
+
+/* Skip link for keyboard navigation */
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: #0f1e33;
+  background: var(--fs-ink);
   color: #ffffff;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
+  border-radius: var(--fs-radius-sm);
 }
 .skip-link:focus {
-  left: 0.75rem;
-  top: 0.75rem;
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fs-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
