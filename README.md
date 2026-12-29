@@ -76,4 +76,9 @@ Deployed automatically to **GitHub Pages** via `.github/workflows/deploy.yml` on
 
 ## AI Conversation Evidence
 
-See [`ai-chats/README.md`](ai-chats/README.md) for the exported conversation records and notes regarding manual export requirements.
+Antigravity does not provide native public shareable conversation URLs. Instead, the genuine, unedited exported transcript is publicly accessible without authentication:
+
+- **Evidence Index & Export Notes:** [`ai-chats/README.md`](ai-chats/README.md)
+- **Readable Chat Viewer (GitHub Pages):** https://viru015.github.io/filesure-company-story/chat/
+- **Exported Markdown Transcript:** [`ai-chats/antigravity-session.md`](ai-chats/antigravity-session.md)
+- **AI Development Review:** [`docs/AI_DEVELOPMENT_REVIEW.md`](docs/AI_DEVELOPMENT_REVIEW.md)
