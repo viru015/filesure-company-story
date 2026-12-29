@@ -127,7 +127,10 @@ export default function App({ dataset = rawDataset }: AppProps) {
               <circle cx="16" cy="16" r="3" fill="#4F39F6" />
             </svg>
             <span>
-              <strong className="font-semibold text-[#0D0D0E]">FileSure</strong> · Company Story dossier
+              <strong className="font-semibold text-[#0D0D0E]">FileSure</strong> · Company Story dossier ·{' '}
+              <a href="./chat/" className="underline decoration-[#4F39F6]/40 underline-offset-2 hover:text-[#0D0D0E]">
+                AI Chat Log
+              </a>
             </span>
           </div>
           <p className="max-w-lg leading-relaxed sm:text-right">
